@@ -886,7 +886,7 @@ function renderEventItem(event, options = {}) {
             <div class="ev-side">
                 ${durationHtml}
                 ${renderStatus(status)}
-                <button type="button" class="ev-cal-btn" data-ev-id="${escapeHtml(event.id)}" aria-label="${escapeHtml(`${t("addToCalendar")}：${event.name}`)}" title="${escapeHtml(t("addToCalendar"))}">🔔</button>
+                <button type="button" class="ev-cal-btn" data-ev-id="${escapeHtml(event.id)}" aria-label="${escapeHtml(`${t("addToCalendar")}：${event.name}`)}" title="${escapeHtml(t("addToCalendar"))}"><svg class="icon" aria-hidden="true"><use href="#i-bell" /></svg></button>
             </div>
         </li>
     `;
