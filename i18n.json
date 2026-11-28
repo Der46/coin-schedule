@@ -105,7 +105,8 @@
         "calInAppHint": "LINE、Facebook 等 App 內建的瀏覽器可能無法加入，請改用 Safari 或 Chrome 開啟本頁。",
         "calLocalTime": "行事曆時間（依手機時區）：{time}",
         "calDownloaded": "已下載 .ics，請點開檔案加入行事曆",
-        "close": "關閉"
+        "close": "關閉",
+        "toolBasic": "基本教學"
     },
     "en": {
         "updateLabel": "Updated",
@@ -213,7 +214,8 @@
         "calInAppHint": "In-app browsers (LINE, Facebook, etc.) may not support this. Open this page in Safari or Chrome.",
         "calLocalTime": "Calendar time (your phone's time zone): {time}",
         "calDownloaded": "Downloaded .ics: open the file to add it to your calendar",
-        "close": "Close"
+        "close": "Close",
+        "toolBasic": "Basic Guide"
     },
     "vi": {
         "updateLabel": "Cập nhật",
@@ -321,7 +323,8 @@
         "calInAppHint": "Trình duyệt trong ứng dụng (LINE, Facebook...) có thể không hỗ trợ. Hãy mở trang này bằng Safari hoặc Chrome.",
         "calLocalTime": "Giờ trên lịch (múi giờ điện thoại): {time}",
         "calDownloaded": "Đã tải .ics: mở tệp để thêm vào lịch",
-        "close": "Đóng"
+        "close": "Đóng",
+        "toolBasic": "Hướng dẫn cơ bản"
     },
     "ja": {
         "updateLabel": "更新",
@@ -429,7 +432,8 @@
         "calInAppHint": "LINE や Facebook などのアプリ内ブラウザでは追加できない場合があります。Safari または Chrome で開いてください。",
         "calLocalTime": "カレンダーの時刻（端末のタイムゾーン）：{time}",
         "calDownloaded": ".ics をダウンロードしました。ファイルを開いてカレンダーに追加してください",
-        "close": "閉じる"
+        "close": "閉じる",
+        "toolBasic": "基本ガイド"
     },
     "ko": {
         "updateLabel": "업데이트",
@@ -537,7 +541,8 @@
         "calInAppHint": "LINE, Facebook 등 앱 내 브라우저에서는 추가되지 않을 수 있습니다. Safari 또는 Chrome에서 열어 주세요.",
         "calLocalTime": "캘린더 시간(휴대폰 시간대): {time}",
         "calDownloaded": ".ics를 다운로드했습니다. 파일을 열어 캘린더에 추가하세요",
-        "close": "닫기"
+        "close": "닫기",
+        "toolBasic": "기본 가이드"
     },
     "th": {
         "updateLabel": "อัปเดต",
@@ -645,7 +650,8 @@
         "calInAppHint": "เบราว์เซอร์ในแอป (LINE, Facebook ฯลฯ) อาจเพิ่มไม่ได้ โปรดเปิดหน้านี้ใน Safari หรือ Chrome",
         "calLocalTime": "เวลาในปฏิทิน (ตามเขตเวลาของโทรศัพท์): {time}",
         "calDownloaded": "ดาวน์โหลด .ics แล้ว เปิดไฟล์เพื่อเพิ่มลงปฏิทิน",
-        "close": "ปิด"
+        "close": "ปิด",
+        "toolBasic": "คู่มือพื้นฐาน"
     },
     "id": {
         "updateLabel": "Diperbarui",
@@ -753,7 +759,8 @@
         "calInAppHint": "Browser dalam aplikasi (LINE, Facebook, dll.) mungkin tidak mendukung. Buka halaman ini di Safari atau Chrome.",
         "calLocalTime": "Waktu di kalender (zona waktu ponsel): {time}",
         "calDownloaded": "File .ics terunduh: buka file untuk menambahkannya ke kalender",
-        "close": "Tutup"
+        "close": "Tutup",
+        "toolBasic": "Panduan Dasar"
     },
     "es": {
         "updateLabel": "Actualizado",
@@ -861,7 +868,8 @@
         "calInAppHint": "Los navegadores dentro de apps (LINE, Facebook, etc.) pueden no funcionar. Abre esta página en Safari o Chrome.",
         "calLocalTime": "Hora en el calendario (zona horaria del teléfono): {time}",
         "calDownloaded": "Se descargó el .ics: ábrelo para añadirlo al calendario",
-        "close": "Cerrar"
+        "close": "Cerrar",
+        "toolBasic": "Guía básica"
     },
     "pt-BR": {
         "updateLabel": "Atualizado",
@@ -969,6 +977,7 @@
         "calInAppHint": "Navegadores dentro de apps (LINE, Facebook etc.) podem não funcionar. Abra esta página no Safari ou no Chrome.",
         "calLocalTime": "Horário na agenda (fuso do celular): {time}",
         "calDownloaded": ".ics baixado: abra o arquivo para adicionar à agenda",
-        "close": "Fechar"
+        "close": "Fechar",
+        "toolBasic": "Guia básico"
     }
 }
