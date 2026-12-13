@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "coin999-schedule-v17";
+const CACHE_NAME = "coin999-schedule-v18";
 
 const APP_ASSETS = [
     "./",
