@@ -58,7 +58,7 @@ python -m http.server 8000
 
 ## 頁尾署名與大佬群 Logo
 
-標題下方緞帶：大佬群製作；頁尾最後一行：Copyright © {年份} 大佬群 製作（年份由 `app.js` 填入 `#copyrightYear`）。「大佬群」是 `#markBtn` 按鈕，打開 `#markDialog` Logo 視窗；原本的「CSL製作」已依使用者要求移除。不要更動這些署名。
+標題下方緞帶：大佬群製作（`#heroMarkBtn` 按鈕，和頁尾一樣打開 `#markDialog`）；頁尾最後一行：Copyright © {年份} 大佬群 製作（年份由 `app.js` 填入 `#copyrightYear`）。「大佬群」是 `#markBtn` 按鈕，打開 `#markDialog` Logo 視窗；原本的「CSL製作」已依使用者要求移除。不要更動這些署名。
 
 - 開場動畫：`<body>` 開頭的 `#splash`（`mark.webp`），純 CSS 淡入淡出，`initSplash()` 在 `animationend`、點擊或 1.8 秒後移除。
 - Logo 視窗：`initMarkDialog()` / `showTeam(i)`（-1 = logo，0~3 = `team-cm/sof/gangster/cmb.webp`）。四個 `.mark-hot` 熱區的百分比是依 1024px 原圖量出來的（數值寫在 index.html 註解）；換 logo 圖就要重量並用 `elementFromPoint` 驗證。

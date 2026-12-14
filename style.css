@@ -147,6 +147,37 @@ select {
         linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0, transparent 45%),
         linear-gradient(180deg, #ee4a4f 0%, #c4232f 100%);
     clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%);
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    transition-property: filter, transform;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease);
+}
+
+.hero-credit-ribbon:hover {
+    filter: brightness(1.1);
+}
+
+.hero-credit-ribbon:active {
+    transform: translateY(1px);
+}
+
+/* clip-path hides an outline, so the focus ring goes on the wrapper. */
+.hero-credit:has(.hero-credit-ribbon:focus-visible) {
+    outline: 3px solid var(--gold-hi);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.hero-credit-ribbon:focus-visible {
+    outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-credit-ribbon:active {
+        transform: none;
+    }
 }
 
 /* Gold stitching along the top and bottom edges. */

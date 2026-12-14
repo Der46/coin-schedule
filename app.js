@@ -1645,9 +1645,12 @@ function initMarkDialog() {
         button.addEventListener("click", () => showTeam(Number(button.dataset.team)));
     });
 
-    openBtn.addEventListener("click", () => {
+    const open = () => {
         if (!dialog.open) dialog.showModal();
-    });
+    };
+    openBtn.addEventListener("click", open);
+    const heroBtn = $("heroMarkBtn");
+    if (heroBtn) heroBtn.addEventListener("click", open);
 
     if (closeBtn) closeBtn.addEventListener("click", () => dialog.close());
 
