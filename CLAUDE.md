@@ -26,6 +26,7 @@ python -m http.server 8000
 | `schedule-dictionaries.json` | 活動名稱的翻譯字典（中文 → 各語言，字串取代，長的 key 優先） |
 | `service-worker.js` | 離線快取；`CACHE_NAME` 版本號；`calendar.ics?d=` 路由把 `app.js` 產生的 .ics 以 `text/calendar` 回應（iOS 加入行事曆用） |
 | `manifest.json`、`icons/` | PWA 設定與圖示 |
+| `mark.webp`、`team-*.webp` | 大佬群 logo（開場與頁尾視窗）與四隊截圖 |
 
 ## data.json 格式
 
@@ -55,6 +56,10 @@ python -m http.server 8000
 `loadSettings()`（i18n + 字典）→ `loadData()` → `selectTodayForCurrentLanguageTimezone()` → `selectItem()` → `renderScheduleView()`（同時呼叫 `renderNowCard()`）。
 活動解析在 `parseScheduleDescriptionForSourceItem()` / `parseEventText()`；以「一週分鐘數」（`weekStart`、`WEEK_MINUTES`）判斷進行中、已結束、即將開始，跨午夜的活動會出現在隔天的「延續自前一天」。`refreshLiveViews()` 每 30 秒更新一次。
 
-## 頁尾署名
+## 頁尾署名與大佬群 Logo
 
-標題下方：大佬群CSL製作；頁尾最後一行：© {年份} 大佬群CSL製作（年份由 `app.js` 填入 `#copyrightYear`；原本的「資料提供 CM大佬群／網頁製作 Coin999-長長久久隊伍」已依使用者要求移除）。不要更動這些署名。
+標題下方緞帶：大佬群製作；頁尾最後一行：Copyright © {年份} 大佬群 製作（年份由 `app.js` 填入 `#copyrightYear`）。「大佬群」是 `#markBtn` 按鈕，打開 `#markDialog` Logo 視窗；原本的「CSL製作」已依使用者要求移除。不要更動這些署名。
+
+- 開場動畫：`<body>` 開頭的 `#splash`（`mark.webp`），純 CSS 淡入淡出，`initSplash()` 在 `animationend`、點擊或 1.8 秒後移除。
+- Logo 視窗：`initMarkDialog()` / `showTeam(i)`（-1 = logo，0~3 = `team-cm/sof/gangster/cmb.webp`）。四個 `.mark-hot` 熱區的百分比是依 1024px 原圖量出來的（數值寫在 index.html 註解）；換 logo 圖就要重量並用 `elementFromPoint` 驗證。
+- `.mark-body` 必須用 `flex: 1 1 auto`，不能用 `flex: 1`（iOS Safari 會把內容壓扁）。

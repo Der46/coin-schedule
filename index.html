@@ -24,6 +24,8 @@
 </head>
 
 <body>
+    <div class="splash" id="splash" aria-hidden="true"><img src="mark.webp" alt="" width="480" height="480"></div>
+
     <!-- Line icons (lucide shapes, ISC). Referenced with <svg class="icon"><use href="#i-…"></svg>. -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></symbol>
@@ -163,7 +165,7 @@
                             <path d="M3 8.5l4.6 3.8L12 5l4.4 7.3L21 8.5l-1.9 10H4.9z" fill="#ffd95a" stroke="#7a1018" stroke-width="1.6" stroke-linejoin="round" />
                             <circle cx="12" cy="4.2" r="1.6" fill="#ffd95a" stroke="#7a1018" stroke-width="1.2" />
                         </svg>
-                        大佬群CSL製作
+                        大佬群製作
                     </span>
                 </p>
             </div>
@@ -259,11 +261,36 @@
                 </a>
                 <span class="footer-contact-hint" data-i18n="contactDevHint">加入 LINE 群組後請標記 @CSL</span>
             </div>
-            <p class="footer-credit">© <span id="copyrightYear"></span> 大佬群CSL製作</p>
+            <p class="footer-credit">Copyright © <span id="copyrightYear"></span> <button type="button" id="markBtn" class="mark-btn" aria-haspopup="dialog" aria-controls="markDialog">大佬群</button> 製作</p>
         </footer>
     </main>
 
     <dialog id="calDialog" class="cal-dialog" aria-labelledby="calDialogTitle"></dialog>
+
+    <dialog id="markDialog" class="mark-dialog" closedby="any" aria-labelledby="markDialogTitle">
+        <div class="mark-head">
+            <strong id="markDialogTitle">大佬群</strong>
+            <button id="markClose" class="mark-close" type="button" aria-label="關閉" data-i18n-aria-label="close" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x" /></svg></button>
+        </div>
+        <div class="mark-body">
+            <div id="markFigure" class="mark-figure">
+                <img id="mkImg" src="mark.webp" alt="大佬群" width="480" height="480">
+                <!-- Hotspots measured on the 1024px source: CM 62–462×125–330, SOF 562–975×125–330, Gangster 18–502×700–898, CM.B 553–992×700–895. -->
+                <button type="button" class="mark-hot" data-team="0" aria-label="CM大佬群" style="left:6.05%;top:12.21%;width:39.06%;height:20.02%"></button>
+                <button type="button" class="mark-hot" data-team="1" aria-label="SOF大佬群" style="left:54.88%;top:12.21%;width:40.33%;height:20.02%"></button>
+                <button type="button" class="mark-hot" data-team="2" aria-label="Gangster大佬群" style="left:1.76%;top:68.36%;width:47.27%;height:19.34%"></button>
+                <button type="button" class="mark-hot" data-team="3" aria-label="CM.B大佬群" style="left:54.00%;top:68.36%;width:42.87%;height:19.04%"></button>
+            </div>
+            <p id="markHint" class="mark-hint" data-i18n="markHint">點選隊伍查看</p>
+            <div class="mark-tabs" role="tablist" aria-label="大佬群">
+                <button type="button" role="tab" class="mark-tab" data-team="-1" aria-selected="true">大佬群</button>
+                <button type="button" role="tab" class="mark-tab" data-team="0" aria-selected="false">CM</button>
+                <button type="button" role="tab" class="mark-tab" data-team="1" aria-selected="false">SOF</button>
+                <button type="button" role="tab" class="mark-tab" data-team="2" aria-selected="false">Gangster</button>
+                <button type="button" role="tab" class="mark-tab" data-team="3" aria-selected="false">CM.B</button>
+            </div>
+        </div>
+    </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>

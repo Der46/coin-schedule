@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "coin999-schedule-v18";
+const CACHE_NAME = "coin999-schedule-v19";
 
 const APP_ASSETS = [
     "./",
@@ -10,7 +10,12 @@ const APP_ASSETS = [
     "./manifest.json",
     "./icons/icon.svg",
     "./icons/icon-192.png",
-    "./icons/icon-512.png"
+    "./icons/icon-512.png",
+    "./mark.webp",
+    "./team-cm.webp",
+    "./team-sof.webp",
+    "./team-gangster.webp",
+    "./team-cmb.webp"
 ];
 
 const DATA_ASSETS = [

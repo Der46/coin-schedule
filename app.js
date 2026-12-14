@@ -1598,7 +1598,84 @@ function bindEvents() {
     });
 }
 
+/* ---------- 開場 Logo 與頁尾大佬群視窗 ---------- */
+
+const MARK_TEAMS = [
+    { src: "team-cm.webp", name: "CM大佬群" },
+    { src: "team-sof.webp", name: "SOF大佬群" },
+    { src: "team-gangster.webp", name: "Gangster大佬群" },
+    { src: "team-cmb.webp", name: "CM.B大佬群" }
+];
+
+function initSplash() {
+    const splash = $("splash");
+    if (!splash) return;
+
+    const remove = () => splash.remove();
+
+    splash.addEventListener("animationend", event => {
+        if (event.target === splash) remove();
+    });
+    splash.addEventListener("click", remove);
+    setTimeout(remove, 1800);
+}
+
+function initMarkDialog() {
+    const dialog = $("markDialog");
+    const openBtn = $("markBtn");
+    const closeBtn = $("markClose");
+    const figure = $("markFigure");
+    const img = $("mkImg");
+    if (!dialog || !openBtn || !figure || !img) return;
+
+    const tabs = [...dialog.querySelectorAll(".mark-tab")];
+
+    const showTeam = i => {
+        const team = MARK_TEAMS[i];
+        figure.classList.toggle("is-team", Boolean(team));
+        dialog.classList.toggle("is-team", Boolean(team));
+        img.src = team ? team.src : "mark.webp";
+        img.alt = team ? team.name : "大佬群";
+        tabs.forEach(tab => {
+            tab.setAttribute("aria-selected", String(Number(tab.dataset.team) === i));
+        });
+    };
+
+    dialog.querySelectorAll("[data-team]").forEach(button => {
+        button.addEventListener("click", () => showTeam(Number(button.dataset.team)));
+    });
+
+    openBtn.addEventListener("click", () => {
+        if (!dialog.open) dialog.showModal();
+    });
+
+    if (closeBtn) closeBtn.addEventListener("click", () => dialog.close());
+
+    dialog.addEventListener("close", () => showTeam(-1));
+
+    // Light-dismiss fallback for browsers without <dialog closedby> (Safari).
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+        dialog.addEventListener("click", event => {
+            if (event.target !== dialog) return;
+
+            const rect = dialog.getBoundingClientRect();
+            const inside = rect.top <= event.clientY && event.clientY <= rect.bottom &&
+                rect.left <= event.clientX && event.clientX <= rect.right;
+
+            if (!inside) dialog.close();
+        });
+    }
+
+    const preload = () => MARK_TEAMS.forEach(team => { new Image().src = team.src; });
+    if (document.readyState === "complete") preload();
+    else window.addEventListener("load", preload, { once: true });
+}
+
+initSplash();
+
 document.addEventListener("DOMContentLoaded", () => {
+    initMarkDialog();
+
     if (copyrightYear) {
         copyrightYear.textContent = new Date().getFullYear();
     }
