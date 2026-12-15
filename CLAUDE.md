@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Coin Master 每週活動時刻表：純靜態網站（無建置、無框架、無相依套件），部署在 GitHub Pages（https://der46.github.io/coin-999-schedule/），可安裝為 PWA。介面主要使用者是繁體中文玩家，回覆與文案預設用繁體中文。
+Coin Master 每週活動時刻表：純靜態網站（無建置、無框架、無相依套件），部署在 GitHub Pages（https://der46.github.io/coin-schedule/），可安裝為 PWA。介面主要使用者是繁體中文玩家，回覆與文案預設用繁體中文。
 
 ## 本機執行
 

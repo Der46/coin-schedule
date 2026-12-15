@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://der46.github.io/coin-999-schedule/">🔗 線上使用</a>
+  <a href="https://der46.github.io/coin-schedule/">🔗 線上使用</a>
 </p>
 
 ---
