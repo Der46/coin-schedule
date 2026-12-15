@@ -52,11 +52,63 @@ const JS_WEEKDAY_I18N_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 
-// Times are shown in the device's own time zone. The offset is looked up for a
-// specific instant, so daylight saving time (summer/winter time) is applied
+const TIMEZONE_PREF_KEY = "coin999_timezone";
+const zoneFormatters = new Map();
+
+// Cached formatter for an IANA zone, or null when this browser doesn't know it.
+function getZoneFormatter(zone) {
+    if (!zoneFormatters.has(zone)) {
+        let formatter = null;
+
+        try {
+            formatter = new Intl.DateTimeFormat("en-US", {
+                timeZone: zone,
+                hourCycle: "h23",
+                year: "numeric",
+                month: "numeric",
+                day: "numeric",
+                hour: "numeric",
+                minute: "numeric",
+                second: "numeric"
+            });
+        } catch (error) {
+            /* unknown zone */
+        }
+
+        zoneFormatters.set(zone, formatter);
+    }
+
+    return zoneFormatters.get(zone);
+}
+
+function getZoneOffsetMinutes(zone, atMs = Date.now()) {
+    const formatter = zone ? getZoneFormatter(zone) : null;
+
+    if (!formatter) return -new Date(atMs).getTimezoneOffset();
+
+    const parts = {};
+
+    formatter.formatToParts(new Date(atMs)).forEach(part => {
+        parts[part.type] = Number(part.value);
+    });
+
+    const wallMs = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+
+    return Math.round((wallMs - atMs) / 60000);
+}
+
+// The zone picked on the map; "" = follow the device.
+let selectedTimezone = readPref(TIMEZONE_PREF_KEY, "");
+
+if (selectedTimezone && !getZoneFormatter(selectedTimezone)) {
+    selectedTimezone = "";
+}
+
+// Times are shown in the picked time zone (or the device's). The offset is looked
+// up for a specific instant, so daylight saving time (summer/winter time) is applied
 // correctly even for events after a DST switch later in the week.
 function getCurrentTimezoneOffsetMinutes(atMs = Date.now()) {
-    return -new Date(atMs).getTimezoneOffset();
+    return getZoneOffsetMinutes(selectedTimezone, atMs);
 }
 
 function getDeviceTimezoneName() {
@@ -67,15 +119,20 @@ function getDeviceTimezoneName() {
     }
 }
 
-function getTimezoneLabel() {
-    const offset = getCurrentTimezoneOffsetMinutes();
+const getZoneCity = zone => (zone.includes("/") ? zone.split("/").pop().replace(/_/g, " ") : "");
+
+function formatUtcOffset(offset) {
     const sign = offset >= 0 ? "+" : "-";
     const abs = Math.abs(offset);
     const hour = Math.floor(abs / 60);
     const minute = abs % 60;
-    const utcLabel = `UTC${sign}${pad2(hour)}:${pad2(minute)}`;
-    const zone = getDeviceTimezoneName();
-    const city = zone.includes("/") ? zone.split("/").pop().replace(/_/g, " ") : "";
+
+    return `UTC${sign}${pad2(hour)}:${pad2(minute)}`;
+}
+
+function getTimezoneLabel() {
+    const utcLabel = formatUtcOffset(getCurrentTimezoneOffsetMinutes());
+    const city = getZoneCity(selectedTimezone || getDeviceTimezoneName());
 
     return city ? `${utcLabel} ${city}` : utcLabel;
 }
@@ -140,9 +197,11 @@ function convertSourceTimeToCurrentTimezone(time, sourceCommand) {
     };
 }
 
-// The device's local time: getDay()/getHours() already follow its time zone and DST.
+// Wall-clock time of the current time zone, stored in the Date's UTC fields:
+// read it with getUTC*() only.
 function getNowInCurrentTimezone() {
-    return new Date();
+    const nowMs = Date.now();
+    return new Date(nowMs + getCurrentTimezoneOffsetMinutes(nowMs) * 60000);
 }
 
 function getDisplayDateInCurrentTimezone() {
@@ -151,7 +210,7 @@ function getDisplayDateInCurrentTimezone() {
 
 function getWeekdayCommandInCurrentTimezone() {
     const date = getNowInCurrentTimezone();
-    const day = date.getDay();
+    const day = date.getUTCDay();
 
     return day === 0 ? "/7" : `/${day}`;
 }
@@ -163,13 +222,13 @@ const escapeHtml = text => String(text)
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
 
-const getDisplayDate = date => `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`;
+const getDisplayDate = date => `${date.getUTCFullYear()}/${date.getUTCMonth() + 1}/${date.getUTCDate()}`;
 
 const getWeekdayCommandByDate = () => getWeekdayCommandInCurrentTimezone();
 
 const getWeekdayNameByDate = () => {
     const date = getNowInCurrentTimezone();
-    return t(JS_WEEKDAY_I18N_KEYS[date.getDay()]);
+    return t(JS_WEEKDAY_I18N_KEYS[date.getUTCDay()]);
 };
 
 const getCommandLabel = command => {
@@ -343,6 +402,7 @@ function applyI18n(options = {}) {
         rawToggleBtn.textContent = t("showRaw");
     }
 
+    updateTimezoneButton();
     updateWeekdayButtons(selectedCommand || getWeekdayCommandByDate());
 
     if (shouldRenderCurrentItem && currentSelected) {
@@ -729,9 +789,9 @@ function getCarryOverEvents(displayCommand, allEvents) {
 
 function getNowWeekMinute() {
     const now = getNowInCurrentTimezone();
-    const dayIndex = (now.getDay() + 6) % 7;
+    const dayIndex = (now.getUTCDay() + 6) % 7;
 
-    return dayIndex * 1440 + now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+    return dayIndex * 1440 + now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
 }
 
 // Live = now falls inside [start, start + duration), across the weekly cycle.
@@ -1456,6 +1516,11 @@ function selectItem(item, scrollToDetail = false) {
 }
 
 function refreshLiveViews() {
+    if (!document.hidden) {
+        updateTimezoneButton();
+        renderTimezoneSelection();
+    }
+
     if (!dataLoaded || !currentSelected || document.hidden) return;
     if (document.activeElement && document.activeElement.closest && document.activeElement.closest("#scheduleView")) {
         renderNowCard();
@@ -1496,7 +1561,309 @@ function closeSidebar() {
     if (mobileSidebar && mobileSidebar.open) mobileSidebar.close();
 }
 
+// Light-dismiss fallback for browsers without <dialog closedby> (Safari).
+function addLightDismissFallback(dialog) {
+    if ("closedBy" in HTMLDialogElement.prototype) return;
+
+    dialog.addEventListener("click", event => {
+        if (event.target !== dialog) return;
+
+        const rect = dialog.getBoundingClientRect();
+        const inside = rect.top <= event.clientY && event.clientY <= rect.bottom &&
+            rect.left <= event.clientX && event.clientX <= rect.right;
+
+        if (!inside) dialog.close();
+    });
+}
+
+/* ---------- 時區地圖 ---------- */
+
+const TZ_ZOOM_LEVELS = [1, 2, 4];
+const TZ_MAX_RESULTS = 30;
+
+// Names some browsers still report for zones that timezone-map.json lists under the current name.
+const ZONE_ALIASES = {
+    "Asia/Calcutta": "Asia/Kolkata",
+    "Asia/Saigon": "Asia/Ho_Chi_Minh",
+    "Asia/Katmandu": "Asia/Kathmandu",
+    "Asia/Rangoon": "Asia/Yangon",
+    "Europe/Kiev": "Europe/Kyiv",
+    "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
+    "America/Indianapolis": "America/Indiana/Indianapolis",
+    "America/Godthab": "America/Nuuk"
+};
+
+let tzMap = null; // { width, height, cities: [{ zone, country, x, y, region, points }] }
+let tzPending = ""; // highlighted in the dialog, not applied yet
+let tzZoom = 0;
+
+function updateTimezoneButton() {
+    const label = getTimezoneLabel();
+
+    $("timezoneLabel").textContent = label;
+    $("timezoneBtn").setAttribute("aria-label", `${t("tzTitle")}：${label}`);
+}
+
+const findTzCity = zone => {
+    const name = ZONE_ALIASES[zone] || zone;
+    return tzMap ? tzMap.cities.find(city => city.zone === name) : undefined;
+};
+
+function getCountryName(code, lang = currentLang) {
+    try {
+        return new Intl.DisplayNames([lang], { type: "region" }).of(code) || code;
+    } catch (error) {
+        return code;
+    }
+}
+
+async function loadTimezoneMap() {
+    if (tzMap) return;
+
+    const data = await loadJsonFile("timezone-map.json", null);
+
+    if (tzMap) return;
+
+    if (!data) {
+        $("tzHint").textContent = t("tzLoadFailed");
+        return;
+    }
+
+    $("tzSvg").setAttribute("viewBox", `0 0 ${data.width} ${data.height}`);
+    $("tzSvg").innerHTML = data.regions
+        .map((path, index) => `<path data-region="${index}" d="${escapeHtml(path)}" />`)
+        .join("");
+
+    tzMap = {
+        width: data.width,
+        height: data.height,
+        cities: data.cities
+            .map(([zone, country, x, y, region]) => ({
+                zone,
+                country,
+                x,
+                y,
+                region,
+                // Extra points keep a click in a large country from landing on a neighbour's city.
+                points: [[x, y], ...(data.anchors[zone] || [])]
+            }))
+            .filter(city => getZoneFormatter(city.zone))
+    };
+}
+
+function renderTimezoneSelection() {
+    if (!$("tzDialog").open) return;
+
+    const zone = tzPending || getDeviceTimezoneName();
+    const city = findTzCity(zone);
+    const offset = getZoneOffsetMinutes(tzPending);
+    const now = new Date(Date.now() + offset * 60000);
+    const clock = `${pad2(now.getUTCHours())}:${pad2(now.getUTCMinutes())}`;
+    const place = [getZoneCity(city ? city.zone : zone), city ? getCountryName(city.country) : ""].filter(Boolean).join(" · ");
+
+    $("tzPlace").textContent = place || formatUtcOffset(offset);
+    $("tzMeta").textContent = `${formatUtcOffset(offset)} · ${tf("nowMarker", { time: clock })}`;
+
+    if (!tzMap) return;
+
+    // The picked region is gold; other regions sharing its current UTC offset are tinted.
+    const sameOffset = new Set(tzMap.cities
+        .filter(item => getZoneOffsetMinutes(item.zone) === offset)
+        .map(item => item.region));
+
+    $("tzSvg").querySelectorAll("path").forEach(path => {
+        const region = Number(path.dataset.region);
+
+        path.classList.toggle("is-selected", Boolean(city) && city.region === region);
+        path.classList.toggle("is-same", sameOffset.has(region));
+    });
+
+    const pin = $("tzPin");
+
+    pin.hidden = !city;
+
+    if (city) {
+        pin.style.left = `${city.x / tzMap.width * 100}%`;
+        pin.style.top = `${city.y / tzMap.height * 100}%`;
+    }
+}
+
+function setTimezoneZoom(level) {
+    tzZoom = Math.max(0, Math.min(TZ_ZOOM_LEVELS.length - 1, level));
+
+    $("tzCanvas").style.setProperty("--tz-zoom", TZ_ZOOM_LEVELS[tzZoom]);
+    $("tzZoomOut").disabled = tzZoom === 0;
+    $("tzZoomIn").disabled = tzZoom === TZ_ZOOM_LEVELS.length - 1;
+    centerTimezoneMap();
+}
+
+function centerTimezoneMap() {
+    const city = findTzCity(tzPending || getDeviceTimezoneName());
+    const scroller = $("tzScroller");
+    const canvas = $("tzCanvas");
+
+    if (!city) return;
+
+    scroller.scrollLeft = city.x / tzMap.width * canvas.offsetWidth - scroller.clientWidth / 2;
+    scroller.scrollTop = city.y / tzMap.height * canvas.offsetHeight - scroller.clientHeight / 2;
+}
+
+// Nearest listed city inside the clicked region, or nearest anywhere for sea and small islands.
+function pickTimezoneAt(event) {
+    if (!tzMap) return;
+
+    const rect = $("tzSvg").getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width * tzMap.width;
+    const y = (event.clientY - rect.top) / rect.height * tzMap.height;
+    const path = event.target.closest("path");
+    const region = path ? Number(path.dataset.region) : -1;
+
+    let best = null;
+    let bestDistance = Infinity;
+
+    tzMap.cities.forEach(city => {
+        if (city.region < 0 || (region >= 0 && city.region !== region)) return;
+
+        city.points.forEach(([pointX, pointY]) => {
+            const dx = Math.abs(pointX - x);
+            const distance = Math.hypot(Math.min(dx, tzMap.width - dx), pointY - y);
+
+            if (distance < bestDistance) {
+                best = city;
+                bestDistance = distance;
+            }
+        });
+    });
+
+    if (best) {
+        tzPending = best.zone;
+        renderTimezoneSelection();
+    }
+}
+
+const normalizeSearch = text => String(text)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[\s_]+/g, "");
+
+function renderTimezoneResults() {
+    const query = normalizeSearch($("tzSearch").value);
+    const results = $("tzResults");
+
+    results.hidden = !query || !tzMap;
+
+    if (results.hidden) {
+        results.replaceChildren();
+        return;
+    }
+
+    const offsetQuery = query.match(/^(?:utc|gmt)?([+-])(\d{1,2})(?::?(\d{2}))?$/);
+    const wantedOffset = offsetQuery
+        ? (offsetQuery[1] === "-" ? -1 : 1) * (Number(offsetQuery[2]) * 60 + Number(offsetQuery[3] || 0))
+        : null;
+
+    const matches = tzMap.cities.filter(city => (wantedOffset !== null
+        ? getZoneOffsetMinutes(city.zone) === wantedOffset
+        : normalizeSearch(`${city.zone}|${getCountryName(city.country)}|${getCountryName(city.country, "en")}`).includes(query)));
+
+    results.innerHTML = matches.slice(0, TZ_MAX_RESULTS).map(city => `
+        <li><button type="button" data-zone="${escapeHtml(city.zone)}">
+            <span>${escapeHtml(getZoneCity(city.zone))} · ${escapeHtml(getCountryName(city.country))}</span>
+            <small>${escapeHtml(formatUtcOffset(getZoneOffsetMinutes(city.zone)))}</small>
+        </button></li>
+    `).join("") || `<li class="tz-empty">${escapeHtml(t("tzNoMatch"))}</li>`;
+}
+
+async function openTimezoneDialog() {
+    const dialog = $("tzDialog");
+
+    if (dialog.open) return;
+
+    tzPending = selectedTimezone;
+    $("tzSearch").value = "";
+    $("tzHint").textContent = t("tzHint");
+    renderTimezoneResults();
+    dialog.showModal();
+    renderTimezoneSelection();
+
+    await loadTimezoneMap();
+    renderTimezoneSelection();
+    setTimezoneZoom(0);
+}
+
+// zone "" = follow the device again.
+function applyTimezone(zone) {
+    selectedTimezone = zone;
+    writePref(TIMEZONE_PREF_KEY, zone);
+    $("tzDialog").close();
+    updateTimezoneButton();
+    selectTodayForCurrentLanguageTimezone(true);
+}
+
+function initTimezoneDialog() {
+    const dialog = $("tzDialog");
+    const scroller = $("tzScroller");
+    let drag = null;
+    let dragged = false;
+
+    $("timezoneBtn").addEventListener("click", openTimezoneDialog);
+    $("tzClose").addEventListener("click", () => dialog.close());
+    $("tzApply").addEventListener("click", () => applyTimezone(tzPending));
+    $("tzDevice").addEventListener("click", () => applyTimezone(""));
+    $("tzZoomIn").addEventListener("click", () => setTimezoneZoom(tzZoom + 1));
+    $("tzZoomOut").addEventListener("click", () => setTimezoneZoom(tzZoom - 1));
+    $("tzSearch").addEventListener("input", renderTimezoneResults);
+
+    $("tzResults").addEventListener("click", event => {
+        const button = event.target.closest("[data-zone]");
+
+        if (!button) return;
+
+        tzPending = button.dataset.zone;
+        $("tzSearch").value = "";
+        renderTimezoneResults();
+        renderTimezoneSelection();
+        centerTimezoneMap();
+        $("tzApply").focus();
+    });
+
+    // Touch pans through native scrolling; the mouse drags.
+    scroller.addEventListener("pointerdown", event => {
+        dragged = false;
+        drag = event.pointerType === "mouse" && event.button === 0
+            ? { x: event.clientX, y: event.clientY, left: scroller.scrollLeft, top: scroller.scrollTop }
+            : null;
+    });
+
+    window.addEventListener("pointermove", event => {
+        if (!drag) return;
+
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+
+        if (Math.hypot(dx, dy) > 4) dragged = true;
+
+        if (dragged) {
+            scroller.scrollLeft = drag.left - dx;
+            scroller.scrollTop = drag.top - dy;
+        }
+    });
+
+    window.addEventListener("pointerup", () => {
+        drag = null;
+    });
+
+    $("tzCanvas").addEventListener("click", event => {
+        if (!dragged) pickTimezoneAt(event);
+    });
+
+    addLightDismissFallback(dialog);
+}
+
 function bindEvents() {
+    initTimezoneDialog();
+
     if (languageSelect) {
         languageSelect.addEventListener("change", () => {
             currentLang = languageSelect.value;
@@ -1558,18 +1925,7 @@ function bindEvents() {
         // Esc, closedby="any" and close() all end here, so sync the triggers once.
         mobileSidebar.addEventListener("close", () => setSidebarExpanded(false));
 
-        // Light-dismiss fallback for browsers without <dialog closedby> (Safari).
-        if (!("closedBy" in HTMLDialogElement.prototype)) {
-            mobileSidebar.addEventListener("click", event => {
-                if (event.target !== mobileSidebar) return;
-
-                const rect = mobileSidebar.getBoundingClientRect();
-                const inside = rect.top <= event.clientY && event.clientY <= rect.bottom &&
-                    rect.left <= event.clientX && event.clientX <= rect.right;
-
-                if (!inside) closeSidebar();
-            });
-        }
+        addLightDismissFallback(mobileSidebar);
     }
 
     if (scheduleView) {
@@ -1656,18 +2012,7 @@ function initMarkDialog() {
 
     dialog.addEventListener("close", () => showTeam(-1));
 
-    // Light-dismiss fallback for browsers without <dialog closedby> (Safari).
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-        dialog.addEventListener("click", event => {
-            if (event.target !== dialog) return;
-
-            const rect = dialog.getBoundingClientRect();
-            const inside = rect.top <= event.clientY && event.clientY <= rect.bottom &&
-                rect.left <= event.clientX && event.clientX <= rect.right;
-
-            if (!inside) dialog.close();
-        });
-    }
+    addLightDismissFallback(dialog);
 
     const preload = () => MARK_TEAMS.forEach(team => { new Image().src = team.src; });
     if (document.readyState === "complete") preload();

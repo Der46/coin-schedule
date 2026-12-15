@@ -24,6 +24,7 @@ python -m http.server 8000
 | `data.json` | 每週活動資料，`/1`~`/7` = 星期一~星期日 |
 | `i18n.json` | 介面文字，9 種語言：zh-Hant、en、vi、ja、ko、th、id、es、pt-BR |
 | `schedule-dictionaries.json` | 活動名稱的翻譯字典（中文 → 各語言，字串取代，長的 key 優先） |
+| `timezone-map.json` | 時區地圖：`regions` 是 SVG path，`cities` 是 `[IANA 名稱, 國碼, x, y, regions 索引]`（-1 = 只能搜尋、點地圖不會選到），`anchors` 是大國的額外判定點（避免點越南北部卻選到寮國）。由 timezone-boundary-builder 2026f 的 `timezones-now` 用 mapshaper 簡化而成；授權 ODbL，視窗內的 OpenStreetMap 標示不可移除 |
 | `service-worker.js` | 離線快取；`CACHE_NAME` 版本號；`calendar.ics?d=` 路由把 `app.js` 產生的 .ics 以 `text/calendar` 回應（iOS 加入行事曆用） |
 | `manifest.json`、`icons/` | PWA 設定與圖示 |
 | `mark.webp`、`team-*.webp` | 大佬群 logo（開場與頁尾視窗）與四隊截圖 |
@@ -35,7 +36,7 @@ python -m http.server 8000
 ```
 
 - `description` 每行 `HH:MM 活動名稱（持續時間）（備註）`；不是 `HH:MM` 開頭的行視為標題，其中的 `YYYY/M` 會顯示為更新日期。
-- 時間一律是 **UTC+8** 原始時間，`app.js` 會換算成**裝置所在時區**（與語言無關），可能跨到前/後一天。每個活動用它本週實際時刻（`getSourceOccurrenceMs()`）的 UTC 偏移換算，所以夏令/冬令時間切換當週也正確；不要改回固定偏移。
+- 時間一律是 **UTC+8** 原始時間，`app.js` 會換算成使用者在時區地圖選的時區（`localStorage` 的 `coin999_timezone`，IANA 名稱），沒選過就用**裝置所在時區**（與語言無關），可能跨到前/後一天。每個活動用它本週實際時刻（`getSourceOccurrenceMs()`）的 UTC 偏移換算，所以夏令/冬令時間切換當週也正確；不要改回固定偏移。`getNowInCurrentTimezone()` 回傳的 Date 只能用 `getUTC*()` 讀取。行事曆視窗的時間刻意維持裝置時區，因為手機行事曆就是這樣顯示。
 - 持續時間：括號內「數字 + 單位」（`H`、`Min`，也接受 `小時`、`分`），前面可帶文字如 `登入後`（會變成備註）。**沒有可靠來源就不要寫時長**，畫面會顯示「未標時長」。
 - 其他括號內容都當成備註標籤；`———文字———` 這種行會顯示成分隔線。
 - 類別由 `getEventCategory()` 依關鍵字判斷（建村/完村→村落、金槌/🔨→金槌、卡牌/完冊→卡牌、金幣→金幣、其他活動關鍵字→活動）。
@@ -44,7 +45,7 @@ python -m http.server 8000
 
 - **新增介面文字**：在 `i18n.json` 的 **9 種語言都要加同一個 key**；樣板用 `{n}`、`{t}`、`{time}` 佔位，透過 `tf(key, vars)` 取代。
 - **新增活動名稱**：若需翻譯，加進 `schedule-dictionaries.json` 各語言。持續時間單位（`H`/`Min`）不要放進字典，否則解析會失效。
-- **改了 `app.js`、`style.css`、`index.html` 或圖示**：把 `service-worker.js` 的 `CACHE_NAME` 版本號 +1，已安裝的使用者才會更新。JSON 檔是 network-first，不需要改版號。
+- **改了 `app.js`、`style.css`、`index.html`、`timezone-map.json` 或圖示**：把 `service-worker.js` 的 `CACHE_NAME` 版本號 +1，已安裝的使用者才會更新。其他 JSON 檔是 network-first，不需要改版號。
 - 插入 HTML 的所有資料都要經過 `escapeHtml()`。
 - `localStorage` 讀寫要包 try/catch（用 `readPref` / `writePref`）。
 - 不要用 `transition: all`；數字/時間用 `font-variant-numeric: tabular-nums`；手機版（≤520px）不可出現水平捲動。

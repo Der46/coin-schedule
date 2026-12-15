@@ -108,7 +108,16 @@
         "calLocalTime": "行事曆時間（依手機時區）：{time}",
         "calDownloaded": "已下載 .ics，請點開檔案加入行事曆",
         "close": "關閉",
-        "toolBasic": "基本教學"
+        "toolBasic": "基本教學",
+        "tzTitle": "選擇時區",
+        "tzHint": "點選地圖上你所在的位置。",
+        "tzSearch": "搜尋國家、城市（英文）或 UTC+8",
+        "tzNoMatch": "找不到符合的時區",
+        "tzDevice": "使用裝置時區",
+        "tzApply": "套用",
+        "tzZoomIn": "放大",
+        "tzZoomOut": "縮小",
+        "tzLoadFailed": "地圖載入失敗，請檢查網路後重試。"
     },
     "en": {
         "updateLabel": "Updated",
@@ -219,7 +228,16 @@
         "calLocalTime": "Calendar time (your phone's time zone): {time}",
         "calDownloaded": "Downloaded .ics: open the file to add it to your calendar",
         "close": "Close",
-        "toolBasic": "Basic Guide"
+        "toolBasic": "Basic Guide",
+        "tzTitle": "Choose time zone",
+        "tzHint": "Tap your location on the map.",
+        "tzSearch": "Search country, city or UTC+8",
+        "tzNoMatch": "No matching time zone",
+        "tzDevice": "Use device time zone",
+        "tzApply": "Apply",
+        "tzZoomIn": "Zoom in",
+        "tzZoomOut": "Zoom out",
+        "tzLoadFailed": "The map failed to load. Check your connection and try again."
     },
     "vi": {
         "updateLabel": "Cập nhật",
@@ -330,7 +348,16 @@
         "calLocalTime": "Giờ trên lịch (múi giờ điện thoại): {time}",
         "calDownloaded": "Đã tải .ics: mở tệp để thêm vào lịch",
         "close": "Đóng",
-        "toolBasic": "Hướng dẫn cơ bản"
+        "toolBasic": "Hướng dẫn cơ bản",
+        "tzTitle": "Chọn múi giờ",
+        "tzHint": "Chạm vào vị trí của bạn trên bản đồ.",
+        "tzSearch": "Tìm quốc gia, thành phố hoặc UTC+7",
+        "tzNoMatch": "Không tìm thấy múi giờ phù hợp",
+        "tzDevice": "Dùng múi giờ thiết bị",
+        "tzApply": "Áp dụng",
+        "tzZoomIn": "Phóng to",
+        "tzZoomOut": "Thu nhỏ",
+        "tzLoadFailed": "Không tải được bản đồ. Hãy kiểm tra mạng rồi thử lại."
     },
     "ja": {
         "updateLabel": "更新",
@@ -441,7 +468,16 @@
         "calLocalTime": "カレンダーの時刻（端末のタイムゾーン）：{time}",
         "calDownloaded": ".ics をダウンロードしました。ファイルを開いてカレンダーに追加してください",
         "close": "閉じる",
-        "toolBasic": "基本ガイド"
+        "toolBasic": "基本ガイド",
+        "tzTitle": "タイムゾーンを選択",
+        "tzHint": "地図で現在地をタップしてください。",
+        "tzSearch": "国、都市（英語）、UTC+9 で検索",
+        "tzNoMatch": "該当するタイムゾーンがありません",
+        "tzDevice": "端末の設定を使う",
+        "tzApply": "適用",
+        "tzZoomIn": "拡大",
+        "tzZoomOut": "縮小",
+        "tzLoadFailed": "地図を読み込めませんでした。接続を確認してもう一度お試しください。"
     },
     "ko": {
         "updateLabel": "업데이트",
@@ -552,7 +588,16 @@
         "calLocalTime": "캘린더 시간(휴대폰 시간대): {time}",
         "calDownloaded": ".ics를 다운로드했습니다. 파일을 열어 캘린더에 추가하세요",
         "close": "닫기",
-        "toolBasic": "기본 가이드"
+        "toolBasic": "기본 가이드",
+        "tzTitle": "시간대 선택",
+        "tzHint": "지도에서 현재 위치를 누르세요.",
+        "tzSearch": "국가, 도시(영문) 또는 UTC+9 검색",
+        "tzNoMatch": "일치하는 시간대가 없습니다",
+        "tzDevice": "기기 시간대 사용",
+        "tzApply": "적용",
+        "tzZoomIn": "확대",
+        "tzZoomOut": "축소",
+        "tzLoadFailed": "지도를 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요."
     },
     "th": {
         "updateLabel": "อัปเดต",
@@ -663,7 +708,16 @@
         "calLocalTime": "เวลาในปฏิทิน (ตามเขตเวลาของโทรศัพท์): {time}",
         "calDownloaded": "ดาวน์โหลด .ics แล้ว เปิดไฟล์เพื่อเพิ่มลงปฏิทิน",
         "close": "ปิด",
-        "toolBasic": "คู่มือพื้นฐาน"
+        "toolBasic": "คู่มือพื้นฐาน",
+        "tzTitle": "เลือกเขตเวลา",
+        "tzHint": "แตะตำแหน่งของคุณบนแผนที่",
+        "tzSearch": "ค้นหาประเทศ เมือง (อังกฤษ) หรือ UTC+7",
+        "tzNoMatch": "ไม่พบเขตเวลาที่ตรงกัน",
+        "tzDevice": "ใช้เขตเวลาของเครื่อง",
+        "tzApply": "ใช้",
+        "tzZoomIn": "ซูมเข้า",
+        "tzZoomOut": "ซูมออก",
+        "tzLoadFailed": "โหลดแผนที่ไม่สำเร็จ โปรดตรวจสอบเครือข่ายแล้วลองใหม่"
     },
     "id": {
         "updateLabel": "Diperbarui",
@@ -774,7 +828,16 @@
         "calLocalTime": "Waktu di kalender (zona waktu ponsel): {time}",
         "calDownloaded": "File .ics terunduh: buka file untuk menambahkannya ke kalender",
         "close": "Tutup",
-        "toolBasic": "Panduan Dasar"
+        "toolBasic": "Panduan Dasar",
+        "tzTitle": "Pilih zona waktu",
+        "tzHint": "Ketuk lokasi Anda di peta.",
+        "tzSearch": "Cari negara, kota, atau UTC+7",
+        "tzNoMatch": "Zona waktu tidak ditemukan",
+        "tzDevice": "Pakai zona waktu perangkat",
+        "tzApply": "Terapkan",
+        "tzZoomIn": "Perbesar",
+        "tzZoomOut": "Perkecil",
+        "tzLoadFailed": "Peta gagal dimuat. Periksa koneksi lalu coba lagi."
     },
     "es": {
         "updateLabel": "Actualizado",
@@ -885,7 +948,16 @@
         "calLocalTime": "Hora en el calendario (zona horaria del teléfono): {time}",
         "calDownloaded": "Se descargó el .ics: ábrelo para añadirlo al calendario",
         "close": "Cerrar",
-        "toolBasic": "Guía básica"
+        "toolBasic": "Guía básica",
+        "tzTitle": "Elegir zona horaria",
+        "tzHint": "Toca tu ubicación en el mapa.",
+        "tzSearch": "Busca país, ciudad o UTC-6",
+        "tzNoMatch": "No hay zonas horarias que coincidan",
+        "tzDevice": "Usar la del dispositivo",
+        "tzApply": "Aplicar",
+        "tzZoomIn": "Acercar",
+        "tzZoomOut": "Alejar",
+        "tzLoadFailed": "No se pudo cargar el mapa. Revisa la conexión e inténtalo de nuevo."
     },
     "pt-BR": {
         "updateLabel": "Atualizado",
@@ -996,6 +1068,15 @@
         "calLocalTime": "Horário na agenda (fuso do celular): {time}",
         "calDownloaded": ".ics baixado: abra o arquivo para adicionar à agenda",
         "close": "Fechar",
-        "toolBasic": "Guia básico"
+        "toolBasic": "Guia básico",
+        "tzTitle": "Escolher fuso horário",
+        "tzHint": "Toque na sua localização no mapa.",
+        "tzSearch": "Busque país, cidade ou UTC-3",
+        "tzNoMatch": "Nenhum fuso horário encontrado",
+        "tzDevice": "Usar o do aparelho",
+        "tzApply": "Aplicar",
+        "tzZoomIn": "Ampliar",
+        "tzZoomOut": "Reduzir",
+        "tzLoadFailed": "Não foi possível carregar o mapa. Verifique a conexão e tente de novo."
     }
 }

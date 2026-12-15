@@ -1,12 +1,13 @@
 "use strict";
 
-const CACHE_NAME = "coin999-schedule-v20";
+const CACHE_NAME = "coin999-schedule-v21";
 
 const APP_ASSETS = [
     "./",
     "./index.html",
     "./style.css",
     "./app.js",
+    "./timezone-map.json",
     "./manifest.json",
     "./icons/icon.svg",
     "./icons/icon-192.png",

@@ -5,7 +5,7 @@
 <h1 align="center">活動時刻表</h1>
 
 <p align="center">
-  Coin Master 每週活動時間表 · 多語系 · 自動時區換算 · 可安裝為 PWA
+  Coin Master 每週活動時間表 · 多語系 · 時區換算 · 可安裝為 PWA
 </p>
 
 <p align="center">
@@ -17,7 +17,7 @@
 ## 功能
 
 - **每週活動時間表**：依星期一到星期日分頁，預設顯示今天的活動。
-- **自動時區換算**：活動時間會換算成使用者所在地區的時間。
+- **時區換算**：預設使用裝置時區，也可以點選世界地圖改成其他時區，選擇會記住。
 - **多語系介面**：中文、English、Tiếng Việt、日本語、한국어、ไทย、Bahasa Indonesia、Español、Português。
 - **安裝成 APP（PWA）**：支援「加入主畫面」，離線時也能查看已快取的時間表。
 - **工具連結**：耕種計算機、活動道具換算、每日獎勵連結、建村金額等常用小工具。
@@ -32,6 +32,7 @@
 ├── data.json                   # 每週活動資料（/1 ~ /7 對應星期一 ~ 星期日）
 ├── i18n.json                   # 介面文字翻譯
 ├── schedule-dictionaries.json  # 活動名稱翻譯字典
+├── timezone-map.json           # 時區地圖資料（© OpenStreetMap contributors，ODbL）
 ├── manifest.json               # PWA 設定
 ├── service-worker.js           # 離線快取
 └── icons/

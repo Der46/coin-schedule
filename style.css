@@ -238,6 +238,38 @@ select {
     box-shadow: 0 0 0 3px rgba(246, 185, 30, 0.35);
 }
 
+.timezone-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 220px;
+    min-height: 42px;
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    border-radius: 10px;
+    cursor: pointer;
+    transition-property: background-color, border-color;
+    transition-duration: 150ms;
+}
+
+.timezone-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: var(--gold);
+}
+
+.timezone-btn span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .install-app-btn {
     display: none;
     align-items: center;
@@ -1683,17 +1715,26 @@ select {
         grid-row: 2;
         grid-column: 1;
         flex-direction: row;
+        flex-wrap: wrap;
         justify-content: center;
         width: 100%;
         min-width: 0;
     }
 
     .hero-actions > * {
-        flex: 1 1 0;
+        flex: 1 1 110px;
         max-width: 200px;
     }
 
+    .hero-actions > .timezone-btn {
+        flex: 1.4 1 170px;
+        max-width: 260px;
+        gap: 6px;
+        padding: 10px 8px;
+    }
+
     .language-select,
+    .timezone-btn,
     .install-app-btn,
     .top-tool-btn {
         width: auto;
@@ -2105,5 +2146,227 @@ select {
     .mark-tab {
         font-size: 12px;
         padding: 6px 2px;
+    }
+}
+
+
+/* ---------- 時區地圖 ---------- */
+.tz-dialog {
+    width: min(820px, calc(100vw - 12px));
+}
+
+.tz-body {
+    padding: 0 16px 12px;
+}
+
+.tz-hint {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.tz-map {
+    position: relative;
+}
+
+.tz-scroller {
+    aspect-ratio: 2000 / 761;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    background: #dfe9f7;
+    border: 1px solid var(--soft-border);
+    border-radius: 12px;
+}
+
+.tz-canvas {
+    --tz-base: 100%;
+    position: relative;
+    width: calc(var(--tz-base) * var(--tz-zoom, 1));
+    cursor: pointer;
+    user-select: none;
+}
+
+.tz-canvas svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.tz-canvas path {
+    fill: #a99bc6;
+    stroke: #fff;
+    stroke-width: 0.6;
+    vector-effect: non-scaling-stroke;
+}
+
+.tz-canvas path.is-same {
+    fill: #8058c4;
+}
+
+.tz-canvas path.is-selected {
+    fill: var(--gold);
+}
+
+@media (hover: hover) {
+    .tz-canvas path:hover {
+        filter: brightness(1.12);
+    }
+}
+
+.tz-pin {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    background: var(--live);
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(15, 8, 31, 0.5);
+    pointer-events: none;
+}
+
+.tz-zoom {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    gap: 6px;
+}
+
+.tz-zoom button {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    color: var(--plum);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+    background: #fff;
+    border: 1px solid var(--soft-border);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.tz-zoom button:disabled {
+    color: #b9b0c9;
+    cursor: default;
+}
+
+.tz-credit {
+    margin: 4px 0 8px;
+    color: var(--muted);
+    font-size: 11px;
+    text-align: right;
+}
+
+.tz-credit a {
+    color: inherit;
+}
+
+.tz-current {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+    padding: 10px 12px;
+    background: var(--raised);
+    border: 1px solid var(--soft-border);
+    border-radius: 12px;
+}
+
+.tz-current strong {
+    font-size: 17px;
+}
+
+.tz-current span {
+    color: var(--text-2);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.tz-search-label {
+    display: block;
+    margin: 12px 0 4px;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* 16px keeps iOS from zooming the page on focus. */
+.tz-search {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    background: #fff;
+    border: 1px solid #9c90b5;
+    border-radius: 10px;
+}
+
+.tz-results {
+    max-height: 220px;
+    margin: 6px 0 0;
+    padding: 4px;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid var(--soft-border);
+    border-radius: 10px;
+}
+
+.tz-results button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 10px;
+    color: var(--text);
+    font-size: 15px;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.tz-results button:hover {
+    background: var(--raised);
+}
+
+.tz-results small {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.tz-empty {
+    padding: 10px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.tz-actions {
+    display: grid;
+    flex: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--soft-border);
+}
+
+@media (max-width: 520px) {
+    .tz-scroller {
+        aspect-ratio: 4 / 3;
+    }
+
+    .tz-canvas {
+        --tz-base: 220%;
     }
 }
