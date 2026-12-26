@@ -22,6 +22,7 @@ python -m http.server 8000
 | `app.js` | 全部邏輯：載入 JSON、時區換算、解析活動、渲染、PWA 安裝提示 |
 | `style.css` | 樣式；類別顏色 `.cat-*` / `.event-badge.*`（village、coin、hammer、card、mission、default） |
 | `data.json` | 每週活動資料，`/1`~`/7` = 星期一~星期日 |
+| `current-events.json` | 本期限時活動 `{ tool, start, end }`（台灣時間 `YYYY-MM-DD HH:MM`，`tool` = `TOOLS` 的 `id`），進行中的會排到「活動攻略」最前面 |
 | `i18n.json` | 介面文字，9 種語言：zh-Hant、en、vi、ja、ko、th、id、es、pt-BR |
 | `schedule-dictionaries.json` | 活動名稱的翻譯字典（中文 → 各語言，字串取代，長的 key 優先） |
 | `timezone-map.json` | 時區地圖：`regions` 是 SVG path，`cities` 是 `[IANA 名稱, 國碼, x, y, regions 索引]`（-1 = 只能搜尋、點地圖不會選到），`anchors` 是大國的額外判定點（避免點越南北部卻選到寮國）。由 timezone-boundary-builder 2026f 的 `timezones-now` 用 mapshaper 簡化而成；授權 ODbL，視窗內的 OpenStreetMap 標示不可移除 |
@@ -46,6 +47,8 @@ python -m http.server 8000
 - **新增介面文字**：在 `i18n.json` 的 **9 種語言都要加同一個 key**；樣板用 `{n}`、`{t}`、`{time}` 佔位，透過 `tf(key, vars)` 取代。
 - **新增活動名稱**：若需翻譯，加進 `schedule-dictionaries.json` 各語言。持續時間單位（`H`/`Min`）不要放進字典，否則解析會失效。
 - **改了 `app.js`、`style.css`、`index.html`、`timezone-map.json` 或圖示**：把 `service-worker.js` 的 `CACHE_NAME` 版本號 +1，已安裝的使用者才會更新。其他 JSON 檔是 network-first，不需要改版號。
+- **語言是 14 個網站共用的**：`localStorage` 的 `coin999_lang`，只在使用者選語言時寫入，值為 zh-Hant、en、vi、ja、ko、th、id、es、pt（本站內部的 pt-BR 寫入時轉成 pt）。其他網站左上角都有連回本站的首頁按鈕。
+- **新增或調整工具連結**：只改 `app.js` 的 `TOOLS`，首頁與側邊欄都由它產生；`match` 是時刻表活動（中文原文）對應到該工具的規則。工具一律在同一分頁開啟，選單名稱要和該頁的名稱一致。
 - 插入 HTML 的所有資料都要經過 `escapeHtml()`。
 - `localStorage` 讀寫要包 try/catch（用 `readPref` / `writePref`）。
 - 不要用 `transition: all`；數字/時間用 `font-variant-numeric: tabular-nums`；手機版（≤520px）不可出現水平捲動。

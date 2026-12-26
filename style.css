@@ -104,7 +104,7 @@ select {
 }
 
 .hero-title {
-    grid-row: 1;
+    grid-row: 1 / span 2;
     grid-column: 1;
     min-width: 0;
 }
@@ -199,7 +199,7 @@ select {
 
 .hero-actions {
     display: flex;
-    grid-row: 1;
+    grid-row: 2;
     grid-column: 2;
     flex-direction: column;
     align-items: stretch;
@@ -207,17 +207,32 @@ select {
     min-width: 170px;
 }
 
+.hero-lang {
+    position: relative;
+    grid-row: 1;
+    grid-column: 2;
+    color: #fff;
+}
+
+.hero-lang .icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
 .language-select {
     width: 100%;
     min-width: 150px;
-    min-height: 42px;
-    padding: 10px 16px;
+    min-height: 44px;
+    padding: 10px 14px 10px 38px;
     color: #fff;
     font-size: 14px;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.1);
     border: 1.5px solid rgba(255, 255, 255, 0.28);
-    border-radius: 10px;
+    border-radius: 999px;
     outline: none;
     cursor: pointer;
     transition-property: background-color, border-color;
@@ -1661,6 +1676,115 @@ select {
     border-radius: 8px;
 }
 
+.tool-link-text {
+    min-width: 0;
+}
+
+.tool-now {
+    display: block;
+    color: #7a4d00;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* 首頁的工具區：和側邊欄同一份內容，改成圖示磚。 */
+.tools-card {
+    margin-bottom: 24px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid var(--soft-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.tool-groups {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 4px 10px;
+}
+
+.tool-groups .is-events {
+    grid-row: 2;
+    grid-column: 1 / -1;
+}
+
+.tool-groups .tool-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.tool-groups .is-beginner .tool-links {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.tool-groups a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    background: #f7f3fd;
+    border: 1.5px solid var(--ledge);
+    border-radius: 12px;
+    transition-property: color, background-color, border-color;
+    transition-duration: 150ms;
+}
+
+.tool-groups a:hover {
+    color: var(--primary-dark);
+    background: #fff;
+    border-color: #c4aeea;
+}
+
+.tool-groups a.is-current,
+.mobile-tool-nav a.is-current {
+    background: #fff3cf;
+    border-color: var(--gold);
+}
+
+/* 活動旁的「看攻略」「算金額」 */
+.ev-tool-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 32px;
+    margin-top: 6px;
+    padding: 4px 6px 4px 12px;
+    color: var(--primary-dark);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    background: #f1eafb;
+    border: 1px solid #c4aeea;
+    border-radius: 999px;
+}
+
+/* 觸控範圍上下各加 6px，達到 44px。 */
+.ev-tool-link::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+}
+
+.ev-tool-link:hover {
+    background: #fff;
+    border-color: var(--primary);
+}
+
+.ev-tool-link .icon {
+    width: 16px;
+    height: 16px;
+}
+
 .sidebar-section-title {
     margin: 12px 2px 2px;
     color: var(--muted);
@@ -1699,11 +1823,9 @@ select {
     }
 
     .hero {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 16px;
+        gap: 16px 12px;
         margin: 4px 0 0;
-        padding: 24px 20px 20px;
-        text-align: center;
+        padding: 20px 16px 20px;
         border-radius: 16px 16px 0 0;
     }
 
@@ -1711,12 +1833,32 @@ select {
         border-radius: 16px;
     }
 
+    .hero-title {
+        grid-row: 1;
+    }
+
+    .hero h1 {
+        font-size: clamp(24px, 7.4vw, 40px);
+    }
+
+    .hero-credit {
+        margin-top: 12px;
+    }
+
+    .hero-lang {
+        align-self: start;
+    }
+
+    .hero-lang .language-select {
+        width: 128px;
+        padding: 10px 8px 10px 36px;
+        text-overflow: ellipsis;
+    }
+
     .hero-actions {
-        grid-row: 2;
-        grid-column: 1;
+        grid-column: 1 / -1;
         flex-direction: row;
         flex-wrap: wrap;
-        justify-content: center;
         width: 100%;
         min-width: 0;
     }
@@ -1825,6 +1967,43 @@ select {
 }
 
 @media (max-width: 520px) {
+    .tools-card {
+        padding: 14px 10px;
+    }
+
+    .tool-groups {
+        gap: 4px 6px;
+    }
+
+    .tool-groups .tool-links {
+        gap: 6px;
+    }
+
+    .tool-groups a {
+        flex-direction: column;
+        gap: 4px;
+        height: 100%;
+        padding: 8px 4px;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .tool-groups .tool-link-icon {
+        flex-basis: 28px;
+        height: 28px;
+    }
+
+    .tool-groups .is-daily,
+    .tool-groups .is-beginner {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tool-groups .is-daily .tool-links,
+    .tool-groups .is-beginner .tool-links {
+        flex: 1;
+    }
+
     .ev {
         grid-template-columns: 58px minmax(0, 1fr);
         gap: 10px;

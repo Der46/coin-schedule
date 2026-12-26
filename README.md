@@ -20,7 +20,8 @@
 - **時區換算**：預設使用裝置時區，也可以點選世界地圖改成其他時區，選擇會記住。
 - **多語系介面**：中文、English、Tiếng Việt、日本語、한국어、ไทย、Bahasa Indonesia、Español、Português。
 - **安裝成 APP（PWA）**：支援「加入主畫面」，離線時也能查看已快取的時間表。
-- **工具連結**：耕種計算機、活動道具換算、每日獎勵連結、建村金額等常用小工具。
+- **工具與攻略**：分成「每天用、活動攻略、新手」三組，時刻表上的維京、建村等活動旁也有直接連到攻略的按鈕。
+- **本期活動**：在 `current-events.json` 填入日期後，進行中的限時活動會排到最前面並顯示剩餘天數。
 
 ## 專案結構
 
@@ -30,6 +31,7 @@
 ├── style.css                   # 樣式
 ├── app.js                      # 主程式：載入資料、時區換算、渲染時間表、安裝提示
 ├── data.json                   # 每週活動資料（/1 ~ /7 對應星期一 ~ 星期日）
+├── current-events.json         # 本期限時活動的起訖時間
 ├── i18n.json                   # 介面文字翻譯
 ├── schedule-dictionaries.json  # 活動名稱翻譯字典
 ├── timezone-map.json           # 時區地圖資料（© OpenStreetMap contributors，ODbL）
@@ -59,6 +61,18 @@
 - 新增的活動名稱若需要翻譯，請加到 [`schedule-dictionaries.json`](schedule-dictionaries.json)。
 - 資料檔採「網路優先」快取策略，推上 GitHub 後使用者重新整理即可取得最新內容。
 
+## 更新本期活動
+
+限時活動開始時，在 [`current-events.json`](current-events.json) 加一筆，時間一律是台灣時間，結束後會自動消失：
+
+```json
+[
+    { "tool": "magicland", "start": "2027-01-01 05:00", "end": "2027-01-15 05:00" }
+]
+```
+
+`tool` 可用：`viking` 維京、`magicland` 魔法王國、`explorers` 失落探險隊、`cosmic` 宇宙之旅、`order` 訂單快遞、`merge` 合併島嶼、`snow` 雪崩派對、`farm` 耕種孵化、`boss` 首領戰。沒有進行中的活動就留 `[]`。
+
 ## 本機執行
 
 純靜態網站，不需要建置。因為使用 `fetch` 載入 JSON 與 Service Worker，請用本機伺服器開啟：
@@ -76,6 +90,6 @@ python -m http.server 8000
 ## 致謝
 
 - 資料提供：CM大佬群
-- 網頁製作：Coin999-長長久久隊伍
+- 網頁製作：大佬群
 
 > 活動時間僅供參考，實際內容請以遊戲內顯示為準。
