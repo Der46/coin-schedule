@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "coin999-schedule-v21";
+const CACHE_NAME = "coin999-schedule-v22";
 
 const APP_ASSETS = [
     "./",
@@ -22,6 +22,7 @@ const APP_ASSETS = [
 const DATA_ASSETS = [
     "./data.json",
     "./i18n.json",
+    "./current-events.json",
     "./schedule-dictionaries.json"
 ];
 
@@ -69,6 +70,7 @@ self.addEventListener("fetch", event => {
     const isDataFile =
         url.pathname.endsWith("/data.json") ||
         url.pathname.endsWith("/i18n.json") ||
+        url.pathname.endsWith("/current-events.json") ||
         url.pathname.endsWith("/schedule-dictionaries.json");
 
     if (isDataFile) {

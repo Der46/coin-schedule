@@ -4,9 +4,25 @@ let DATA = [];
 let currentSelected = null;
 let dataLoaded = false;
 let selectedCommand = "";
-let currentLang = localStorage.getItem("coin999_lang") || "zh-Hant";
+let currentLang = "zh-Hant"; // set by loadSettings()
+let CURRENT_EVENTS = [];
 let I18N = {};
 let SCHEDULE_DICTIONARIES = {};
+
+// The language is shared by every Coin Master site on der46.github.io through this key.
+// Stored values: zh-Hant, en, vi, ja, ko, th, id, es, pt.
+const LANG_KEY = "coin999_lang";
+
+function toSupportedLang(value) {
+    const code = String(value || "");
+
+    if (/^zh/i.test(code)) return "zh-Hant";
+    if (/^pt/i.test(code)) return "pt-BR";
+
+    return hasOwn(I18N, code) ? code : "";
+}
+
+const readSharedLang = () => toSupportedLang(readPref(LANG_KEY, ""));
 
 const t = key => {
     const currentPack = I18N[currentLang] || {};
@@ -402,6 +418,7 @@ function applyI18n(options = {}) {
         rawToggleBtn.textContent = t("showRaw");
     }
 
+    renderTools();
     updateTimezoneButton();
     updateWeekdayButtons(selectedCommand || getWeekdayCommandByDate());
 
@@ -428,7 +445,8 @@ function loadJsonFile(url, fallbackValue) {
 function loadSettings() {
     return Promise.all([
         loadJsonFile("i18n.json", {}),
-        loadJsonFile("schedule-dictionaries.json", {})
+        loadJsonFile("schedule-dictionaries.json", {}),
+        loadJsonFile("current-events.json", [])
     ]).then(results => {
         const i18nData = results[0];
         const dictionaryData = results[1];
@@ -436,10 +454,8 @@ function loadSettings() {
         I18N = i18nData && typeof i18nData === "object" ? i18nData : {};
         SCHEDULE_DICTIONARIES = dictionaryData && typeof dictionaryData === "object" ? dictionaryData : {};
 
-        if (!I18N[currentLang]) {
-            currentLang = "zh-Hant";
-            localStorage.setItem("coin999_lang", currentLang);
-        }
+        CURRENT_EVENTS = Array.isArray(results[2]) ? results[2] : [];
+        currentLang = toSupportedLang(new URLSearchParams(window.location.search).get("lang")) || readSharedLang() || "zh-Hant";
     });
 }
 
@@ -699,13 +715,14 @@ const getCategoryLabel = category => ({
     default: t("categoryDefault")
 }[category] || t("categoryDefault"));
 
-function parseScheduleDescriptionForSourceItem(item) {
-    const description = getItemDescription(item);
+const splitLines = text => String(text || "")
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean);
 
-    const lines = String(description || "")
-        .split(/\r?\n/)
-        .map(line => line.trim())
-        .filter(Boolean);
+function parseScheduleDescriptionForSourceItem(item) {
+    const lines = splitLines(getItemDescription(item));
+    const sourceLines = splitLines(item.description && item.description["zh-Hant"] || item.description);
 
     const headerLines = [];
     const events = [];
@@ -741,6 +758,7 @@ function parseScheduleDescriptionForSourceItem(item) {
             durationMinutes: info.durationMinutes,
             isDivider: /^[—–-]{2,}/.test(text),
             original: text,
+            sourceText: sourceLines[index] || text,
             category: getEventCategory(text)
         });
     });
@@ -941,6 +959,7 @@ function renderEventItem(event, options = {}) {
                     <span class="ev-name">${escapeHtml(event.name)}</span>
                 </div>
                 ${renderNotes(event)}
+                ${renderEventToolLink(event)}
                 ${renderTrack(event, live, offset)}
             </div>
             <div class="ev-side">
@@ -1294,6 +1313,7 @@ function renderNowCard(allEvents = getAllEvents()) {
                     <span style="width:${(live.progress * 100).toFixed(1)}%"></span>
                 </div>
                 <div class="now-item-range">${escapeHtml(event.targetCommand !== todayCommand ? `${t(`${WEEKDAY_I18N_KEYS[commandToIndex(event.targetCommand)]}Short`)} ` : "")}${escapeHtml(event.time)} → ${escapeHtml(minutesToClock(event.startMinute + event.durationMinutes))}${event.startMinute + event.durationMinutes > 1440 ? ` (${escapeHtml(t("nextDay"))})` : ""} · ${escapeHtml(formatDuration(event.durationMinutes))}</div>
+                ${renderEventToolLink(event)}
             </li>
         `).join("")
         : `<li class="now-empty">${escapeHtml(t("noLive"))}</li>`;
@@ -1316,6 +1336,7 @@ function renderNowCard(allEvents = getAllEvents()) {
                     <span class="next-name">${escapeHtml(event.name)}</span>
                 </div>
                 <span class="next-meta">${escapeHtml(tf("startsIn", { t: formatDuration(Math.ceil(startsIn)) }))} · ${escapeHtml(event.durationMinutes ? tf("lastsFor", { t: formatDuration(event.durationMinutes) }) : t("durationUnknown"))}</span>
+                ${renderEventToolLink(event)}
             </div>
         </li>
     `).join("");
@@ -1542,6 +1563,95 @@ function showToast(message) {
     showToast.timer = window.setTimeout(() => {
         toast.classList.remove("show");
     }, 1800);
+}
+
+/* ---------- 工具與攻略 ---------- */
+
+const SITE_ROOT = "https://der46.github.io/";
+
+// `match`: schedule events (original Chinese text) that link to this tool.
+// `days`: a different page of the tool for events of that source weekday.
+const TOOLS = [
+    { id: "reward", group: "daily", label: "toolReward", icon: "gift", path: "coin_fetch/" },
+    { id: "village", group: "daily", label: "toolVillageCost", icon: "coins", path: "cm_village_cost/", match: /建村|完村/, linkLabel: "linkCost" },
+    { id: "energy", group: "daily", label: "toolEnergyGroup", icon: "swap", path: "energy-group-helper/" },
+    { id: "viking", group: "events", label: "toolViking", icon: "swords", path: "cm-viking/", match: /維京/, days: { "/3": "#tribal", "/7": "#sunday" } },
+    { id: "magicland", group: "events", label: "toolMagicLand", icon: "castle", path: "cm-magicland/", match: /魔法王國/ },
+    { id: "explorers", group: "events", label: "toolLostExplorers", icon: "compass", path: "cm-lost-explorers/", match: /失落探險/ },
+    { id: "cosmic", group: "events", label: "toolCosmicVoyage", icon: "rocket", path: "cosmic-voyage/", match: /宇宙之旅/ },
+    { id: "order", group: "events", label: "toolOrder", icon: "package", path: "cm-order/", match: /訂單快遞/ },
+    { id: "merge", group: "events", label: "toolMerge", icon: "grid", path: "cm-merge/", match: /合併島嶼|盆栽基地|遊戲中心/ },
+    { id: "snow", group: "events", label: "toolSnow", icon: "snowflake", path: "snow-calc/", match: /雪崩派對|極速之星/ },
+    { id: "farm", group: "events", label: "toolFarm", icon: "sprout", path: "farm-hatch-calculator/", match: /耕種|孵化/ },
+    { id: "boss", group: "events", label: "toolBoss", icon: "skull", path: "boss-battle-calculator/", match: /首領戰/ },
+    { id: "basic", group: "beginner", label: "toolBasic", icon: "book", path: "cm_basic/" }
+];
+
+const TOOL_GROUPS = [
+    { id: "daily", label: "groupDaily" },
+    { id: "events", label: "groupEvents" },
+    { id: "beginner", label: "groupBeginner" }
+];
+
+// "2026-12-14 05:00" in Taiwan time → UTC ms (NaN when malformed).
+const parseTaiwanTime = text => Date.parse(`${String(text || "").trim().replace(" ", "T")}:00+08:00`);
+
+// End time (UTC ms) of the limited-time event running for a tool, or 0.
+function getToolEventEnd(tool, nowMs = Date.now()) {
+    return CURRENT_EVENTS.reduce((latest, entry) => {
+        if (!entry || entry.tool !== tool.id) return latest;
+
+        const end = parseTaiwanTime(entry.end);
+
+        return parseTaiwanTime(entry.start) <= nowMs && nowMs < end ? Math.max(latest, end) : latest;
+    }, 0);
+}
+
+function renderTools() {
+    const nowMs = Date.now();
+
+    const groupHtml = group => {
+        const tools = TOOLS
+            .filter(tool => tool.group === group.id)
+            .map(tool => ({ tool, end: getToolEventEnd(tool, nowMs) }))
+            .sort((a, b) => Boolean(b.end) - Boolean(a.end));
+
+        const links = tools.map(({ tool, end }) => {
+            const badge = end
+                ? `<small class="tool-now">${escapeHtml(t("eventNow"))} · ${escapeHtml(tf("eventDaysLeft", { n: Math.ceil((end - nowMs) / 86400000) }))}</small>`
+                : "";
+
+            return `
+                <a href="${SITE_ROOT}${tool.path}"${end ? ' class="is-current"' : ""}>
+                    <span class="tool-link-icon" aria-hidden="true"><svg class="icon"><use href="#i-${tool.icon}" /></svg></span>
+                    <span class="tool-link-text">${escapeHtml(t(tool.label))}${badge}</span>
+                </a>
+            `;
+        }).join("");
+
+        return `
+            <div class="tool-group is-${group.id}">
+                <h3 class="sidebar-section-title">${escapeHtml(t(group.label))}</h3>
+                <div class="tool-links">${links}</div>
+            </div>
+        `;
+    };
+
+    const html = TOOL_GROUPS.map(groupHtml).join("");
+
+    $("toolGroups").innerHTML = html;
+    $("sidebarTools").innerHTML = html;
+}
+
+// Link from a schedule event to the page that helps with it.
+function renderEventToolLink(event) {
+    const tool = TOOLS.find(item => item.match && item.match.test(event.sourceText));
+
+    if (!tool) return "";
+
+    const hash = (tool.days && tool.days[event.sourceCommand]) || "";
+
+    return `<a class="ev-tool-link" href="${SITE_ROOT}${tool.path}${hash}" aria-label="${escapeHtml(`${t(tool.linkLabel || "linkGuide")}：${event.name}`)}">${escapeHtml(t(tool.linkLabel || "linkGuide"))}<svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg></a>`;
 }
 
 function setSidebarExpanded(expanded) {
@@ -1861,21 +1971,38 @@ function initTimezoneDialog() {
     addLightDismissFallback(dialog);
 }
 
+function switchLanguage(lang) {
+    currentLang = lang;
+
+    applyI18n({
+        renderCurrentItem: false
+    });
+
+    selectTodayForCurrentLanguageTimezone(true);
+}
+
 function bindEvents() {
     initTimezoneDialog();
 
     if (languageSelect) {
         languageSelect.addEventListener("change", () => {
-            currentLang = languageSelect.value;
-            localStorage.setItem("coin999_lang", currentLang);
+            writePref(LANG_KEY, languageSelect.value === "pt-BR" ? "pt" : languageSelect.value);
 
-            applyI18n({
-                renderCurrentItem: false
-            });
+            // A ?lang= link must not undo this choice on reload.
+            const url = new URL(window.location.href);
+            url.searchParams.delete("lang");
+            window.history.replaceState(null, "", url);
 
-            selectTodayForCurrentLanguageTimezone(true);
+            switchLanguage(languageSelect.value);
         });
     }
+
+    // Back button: the language may have been changed on one of the other sites.
+    window.addEventListener("pageshow", event => {
+        const lang = event.persisted ? readSharedLang() : "";
+
+        if (lang && lang !== currentLang) switchLanguage(lang);
+    });
 
     if (weekdayButtons) {
         weekdayButtons.querySelectorAll(".weekday-btn").forEach(button => {
@@ -1941,10 +2068,6 @@ function bindEvents() {
     if (calDialog) {
         calDialog.addEventListener("click", handleCalendarDialogClick);
     }
-
-    document.querySelectorAll(".mobile-tool-nav a").forEach(link => {
-        link.addEventListener("click", closeSidebar);
-    });
 
     // Keep live countdowns / statuses fresh.
     window.setInterval(refreshLiveViews, 30000);
