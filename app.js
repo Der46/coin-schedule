@@ -313,8 +313,8 @@ function cleanupTranslatedScheduleText(text) {
         .replace(/([A-Za-zÀ-ỹ])(\d+%)/g, "$1 $2")
         .replace(/(\d+%)([A-Za-zÀ-ỹ])/g, "$1 $2")
 
-        .replace(/([A-Za-zÀ-ỹ])or([A-Za-zÀ-ỹ])/g, "$1 or $2")
-        .replace(/([A-Za-zÀ-ỹ])Or([A-Za-zÀ-ỹ])/g, "$1 or $2")
+        // Neighbouring dictionary words come out glued together ("azulTorneo").
+        .replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2")
         .replace(/([A-Za-zÀ-ỹ])và([A-Za-zÀ-ỹ])/g, "$1 và $2")
         .replace(/([A-Za-zÀ-ỹ])hoặc([A-Za-zÀ-ỹ])/g, "$1 hoặc $2")
 
@@ -354,7 +354,8 @@ function translateScheduleText(text) {
         return String(text || "");
     }
 
-    let result = String(text || "");
+    // Space out the "or" between Chinese words here: once translated, it can't be told from "dorado".
+    let result = String(text || "").replace(/([\u4e00-\u9fff])or(?=[\u4e00-\u9fff])/gi, "$1 or ");
 
     Object.keys(dictionary)
         .sort((a, b) => b.length - a.length)
