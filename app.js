@@ -3,6 +3,7 @@
 let DATA = [];
 let currentSelected = null;
 let dataLoaded = false;
+let loadedData = ""; // data.json as loaded, to notice a newer one
 let selectedCommand = "";
 let currentLang = "zh-Hant"; // set by loadSettings()
 let CURRENT_EVENTS = [];
@@ -312,8 +313,8 @@ function cleanupTranslatedScheduleText(text) {
         .replace(/([A-Za-zÀ-ỹ])(\d+%)/g, "$1 $2")
         .replace(/(\d+%)([A-Za-zÀ-ỹ])/g, "$1 $2")
 
-        .replace(/([A-Za-zÀ-ỹ])or([A-Za-zÀ-ỹ])/g, "$1 or $2")
-        .replace(/([A-Za-zÀ-ỹ])Or([A-Za-zÀ-ỹ])/g, "$1 or $2")
+        // Neighbouring dictionary words come out glued together ("azulTorneo").
+        .replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2")
         .replace(/([A-Za-zÀ-ỹ])và([A-Za-zÀ-ỹ])/g, "$1 và $2")
         .replace(/([A-Za-zÀ-ỹ])hoặc([A-Za-zÀ-ỹ])/g, "$1 hoặc $2")
 
@@ -353,7 +354,8 @@ function translateScheduleText(text) {
         return String(text || "");
     }
 
-    let result = String(text || "");
+    // Space out the "or" between Chinese words here: once translated, it can't be told from "dorado".
+    let result = String(text || "").replace(/([\u4e00-\u9fff])or(?=[\u4e00-\u9fff])/gi, "$1 or ");
 
     Object.keys(dictionary)
         .sort((a, b) => b.length - a.length)
@@ -477,6 +479,7 @@ function loadData() {
                 throw new Error(t("jsonFormatError"));
             }
 
+            loadedData = JSON.stringify(jsonData);
             DATA = jsonData.map(item => ({
                 command: item.command || "",
                 title: item.title || "",
@@ -860,7 +863,7 @@ function writePref(key, value) {
 }
 
 let activeFilter = readPref("coin999_filter", "all");
-let hideEnded = readPref("coin999_hide_ended", "0") === "1";
+let showEnded = false; // 已結束的活動預設收合
 
 function renderNotes(event) {
     const notes = event.notes.slice();
@@ -959,14 +962,14 @@ function renderEventItem(event, options = {}) {
                     <span class="ev-name">${escapeHtml(event.name)}</span>
                 </div>
                 ${renderNotes(event)}
-                ${renderEventToolLink(event)}
                 ${renderTrack(event, live, offset)}
             </div>
             <div class="ev-side">
                 ${durationHtml}
                 ${renderStatus(status)}
-                <button type="button" class="ev-cal-btn" data-ev-id="${escapeHtml(event.id)}" aria-label="${escapeHtml(`${t("addToCalendar")}：${event.name}`)}" title="${escapeHtml(t("addToCalendar"))}"><svg class="icon" aria-hidden="true"><use href="#i-bell" /></svg></button>
+                ${renderEventToolLink(event)}
             </div>
+            <button type="button" class="ev-cal-btn" data-ev-id="${escapeHtml(event.id)}" aria-label="${escapeHtml(`${t("addToCalendar")}：${event.name}`)}" title="${escapeHtml(t("addToCalendar"))}"><svg class="icon" aria-hidden="true"><use href="#i-bell" /></svg></button>
         </li>
     `;
 }
@@ -1387,16 +1390,16 @@ function renderScheduleView(item) {
     }
 
     const matchesFilter = event => activeFilter === "all" || event.isDivider || event.category === activeFilter;
-    const isHidden = status => hideEnded && status && status.kind === "ended";
+    const isEnded = ({ status }) => Boolean(status && status.kind === "ended");
 
-    const visible = eventsForDisplay
+    const matched = eventsForDisplay
         .map(event => ({
             event,
             status: isSelectedToday && !event.isDivider ? getEventStatus(event, nowWeekMinute) : null
         }))
-        .filter(({ event, status }) => matchesFilter(event) && !isHidden(status));
+        .filter(({ event }) => matchesFilter(event));
 
-    const visibleCarryOver = carryOver
+    const matchedCarryOver = carryOver
         .filter(matchesFilter)
         .map(event => {
             const live = isSelectedToday ? getLiveInfo(event, nowWeekMinute) : null;
@@ -1404,8 +1407,11 @@ function renderScheduleView(item) {
                 event,
                 status: isSelectedToday ? (live ? { kind: "live", ...live } : { kind: "ended" }) : null
             };
-        })
-        .filter(({ status }) => !isHidden(status));
+        });
+
+    const endedCount = [...matched, ...matchedCarryOver].filter(isEnded).length;
+    const visible = matched.filter(entry => showEnded || !isEnded(entry));
+    const visibleCarryOver = matchedCarryOver.filter(entry => showEnded || !isEnded(entry));
 
     const listParts = [];
     let markerInserted = !isSelectedToday;
@@ -1455,17 +1461,18 @@ function renderScheduleView(item) {
 
         <div class="schedule-toolbar">
             <div class="filter-chips" role="group">${chips}</div>
-            ${isSelectedToday ? `
-                <label class="hide-ended-toggle">
-                    <input type="checkbox" id="hideEndedInput" ${hideEnded ? "checked" : ""} />
-                    <span>${escapeHtml(t("hideEnded"))}</span>
-                </label>
-            ` : ""}
         </div>
 
+        ${endedCount ? `
+            <button type="button" id="endedToggle" class="ended-toggle" aria-expanded="${showEnded}">
+                ${escapeHtml(tf("endedCount", { n: endedCount }))}<svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+            </button>
+        ` : ""}
         ${carryHtml}
-        <ul class="ev-list">${listParts.join("") || `<li class="no-result">${escapeHtml(t("noMatch"))}</li>`}</ul>
+        <ul class="ev-list">${listParts.join("") || (endedCount ? nowMarkerHtml : `<li class="no-result">${escapeHtml(t("noMatch"))}</li>`)}</ul>
     `;
+
+    watchNowMarker();
 
     scheduleView.querySelectorAll(".filter-chip").forEach(button => {
         button.addEventListener("click", () => {
@@ -1475,15 +1482,59 @@ function renderScheduleView(item) {
         });
     });
 
-    const hideEndedInput = $("hideEndedInput");
+    const endedToggle = $("endedToggle");
 
-    if (hideEndedInput) {
-        hideEndedInput.addEventListener("change", () => {
-            hideEnded = hideEndedInput.checked;
-            writePref("coin999_hide_ended", hideEnded ? "1" : "0");
+    if (endedToggle) {
+        endedToggle.addEventListener("click", event => {
+            showEnded = !showEnded;
             renderScheduleView(item);
+
+            // Keyboard activation (detail 0) keeps its focus; a tap must not, or live updates pause.
+            if (event.detail === 0 && $("endedToggle")) $("endedToggle").focus();
         });
     }
+}
+
+/* ---------- 跳到現在 ---------- */
+
+let markerObserver = null;
+
+// The button shows whenever today's "now" line is off-screen, or another day is selected.
+function watchNowMarker() {
+    const button = $("jumpNowBtn");
+    const marker = scheduleView.querySelector(".now-marker");
+
+    if (markerObserver) markerObserver.disconnect();
+
+    if (!marker) {
+        button.hidden = selectedCommand === getWeekdayCommandByDate();
+        button.classList.remove("is-above");
+        return;
+    }
+
+    markerObserver = new IntersectionObserver(([entry]) => {
+        button.hidden = entry.isIntersecting;
+        button.classList.toggle("is-above", entry.boundingClientRect.top < 0);
+    });
+    markerObserver.observe(marker);
+}
+
+function jumpToNow() {
+    if (!dataLoaded) return;
+
+    if (selectedCommand !== getWeekdayCommandByDate()) selectTodayForCurrentLanguageTimezone();
+
+    const marker = scheduleView.querySelector(".now-marker");
+
+    if (!marker) return;
+
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Near the top: what comes next matters more than what already ran.
+    window.scrollTo({
+        top: marker.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3,
+        behavior: calm ? "auto" : "smooth"
+    });
 }
 
 function renderVisibleDescription(item) {
@@ -1568,25 +1619,10 @@ function showToast(message) {
 /* ---------- 工具與攻略 ---------- */
 
 const SITE_ROOT = "https://der46.github.io/";
+const MAX_PINNED_TOOLS = 3;
+const PINNED_TOOLS_KEY = "coin999_pinned_tools";
 
-// `match`: schedule events (original Chinese text) that link to this tool.
-// `days`: a different page of the tool for events of that source weekday.
-const TOOLS = [
-    { id: "reward", group: "daily", label: "toolReward", icon: "gift", path: "coin_fetch/" },
-    { id: "village", group: "daily", label: "toolVillageCost", icon: "coins", path: "cm_village_cost/", match: /建村|完村/, linkLabel: "linkCost" },
-    { id: "energy", group: "daily", label: "toolEnergyGroup", icon: "swap", path: "energy-group-helper/" },
-    { id: "viking", group: "events", label: "toolViking", icon: "swords", path: "cm-viking/", match: /維京/, days: { "/3": "#tribal", "/7": "#sunday" } },
-    { id: "magicland", group: "events", label: "toolMagicLand", icon: "castle", path: "cm-magicland/", match: /魔法王國/ },
-    { id: "explorers", group: "events", label: "toolLostExplorers", icon: "compass", path: "cm-lost-explorers/", match: /失落探險/ },
-    { id: "cosmic", group: "events", label: "toolCosmicVoyage", icon: "rocket", path: "cosmic-voyage/", match: /宇宙之旅/ },
-    { id: "order", group: "events", label: "toolOrder", icon: "package", path: "cm-order/", match: /訂單快遞/ },
-    { id: "merge", group: "events", label: "toolMerge", icon: "grid", path: "cm-merge/", match: /合併島嶼|盆栽基地|遊戲中心/ },
-    { id: "snow", group: "events", label: "toolSnow", icon: "snowflake", path: "snow-calc/", match: /雪崩派對|極速之星/ },
-    { id: "farm", group: "events", label: "toolFarm", icon: "sprout", path: "farm-hatch-calculator/", match: /耕種|孵化/ },
-    { id: "boss", group: "events", label: "toolBoss", icon: "skull", path: "boss-battle-calculator/", match: /首領戰/ },
-    { id: "basic", group: "beginner", label: "toolBasic", icon: "book", path: "cm_basic/" }
-];
-
+// TOOLS 在 tools.js（所有攻略站共用）。
 const TOOL_GROUPS = [
     { id: "daily", label: "groupDaily" },
     { id: "events", label: "groupEvents" },
@@ -1639,8 +1675,87 @@ function renderTools() {
 
     const html = TOOL_GROUPS.map(groupHtml).join("");
 
-    $("toolGroups").innerHTML = html;
     $("sidebarTools").innerHTML = html;
+    $("toolGroups").innerHTML = html;
+    renderPinnedTools();
+}
+
+/* ---------- 自選常用工具 ---------- */
+
+let pinnedTools = readPinnedTools();
+let editingPins = false;
+
+function readPinnedTools() {
+    try {
+        const ids = JSON.parse(readPref(PINNED_TOOLS_KEY, "[]"));
+
+        return Array.isArray(ids)
+            ? [...new Set(ids)].filter(id => TOOLS.some(tool => tool.id === id)).slice(0, MAX_PINNED_TOOLS)
+            : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+const toolIcon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}" /></svg>`;
+
+function renderPinnedTools() {
+    const pinned = pinnedTools.map(id => TOOLS.find(tool => tool.id === id));
+
+    $("pinnedTools").hidden = !pinned.length;
+    $("pinnedTools").setAttribute("aria-label", t("pinnedTitle"));
+    $("pinnedTools").innerHTML = pinned
+        .map(tool => `<a href="${SITE_ROOT}${tool.path}">${toolIcon(tool.icon)}<span>${escapeHtml(t(tool.label))}</span></a>`)
+        .join("");
+
+    $("pinEditBtn").textContent = t(editingPins ? "pinDone" : "pinEdit");
+    $("pinEditBtn").setAttribute("aria-pressed", String(editingPins));
+    $("pinHint").hidden = !editingPins;
+    $("pinHint").textContent = tf("pinHint", { n: MAX_PINNED_TOOLS });
+    $("toolGroups").hidden = editingPins;
+    $("pinPicker").hidden = !editingPins;
+
+    if (!editingPins) return;
+
+    $("pinPicker").innerHTML = TOOLS.map(tool => `
+        <button type="button" data-pin="${tool.id}" aria-pressed="${pinnedTools.includes(tool.id)}">
+            ${toolIcon("star")}<span>${escapeHtml(t(tool.label))}</span>
+        </button>
+    `).join("");
+}
+
+function togglePinnedTool(id) {
+    if (pinnedTools.includes(id)) {
+        pinnedTools = pinnedTools.filter(item => item !== id);
+    } else if (pinnedTools.length < MAX_PINNED_TOOLS) {
+        pinnedTools = [...pinnedTools, id];
+    } else {
+        showToast(tf("pinFull", { n: MAX_PINNED_TOOLS }));
+        return;
+    }
+
+    writePref(PINNED_TOOLS_KEY, JSON.stringify(pinnedTools));
+
+    const before = $("pinnedTools").offsetHeight;
+
+    renderPinnedTools();
+
+    // The strip sits above the picker: keep the tiles under the finger where they were.
+    window.scrollBy({ top: $("pinnedTools").offsetHeight - before, behavior: "instant" });
+    $("pinPicker").querySelector(`[data-pin="${id}"]`).focus({ preventScroll: true });
+}
+
+function initPinnedTools() {
+    $("pinEditBtn").addEventListener("click", () => {
+        editingPins = !editingPins;
+        renderPinnedTools();
+    });
+
+    $("pinPicker").addEventListener("click", event => {
+        const button = event.target.closest("[data-pin]");
+
+        if (button) togglePinnedTool(button.dataset.pin);
+    });
 }
 
 // Link from a schedule event to the page that helps with it.
@@ -1983,6 +2098,9 @@ function switchLanguage(lang) {
 
 function bindEvents() {
     initTimezoneDialog();
+    initPinnedTools();
+    $("jumpNowBtn").addEventListener("click", jumpToNow);
+    $("updateBtn").addEventListener("click", () => window.location.reload());
 
     if (languageSelect) {
         languageSelect.addEventListener("change", () => {
@@ -2073,7 +2191,10 @@ function bindEvents() {
     window.setInterval(refreshLiveViews, 30000);
 
     document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) refreshLiveViews();
+        if (document.hidden) return;
+
+        refreshLiveViews();
+        checkForUpdate();
     });
 }
 
@@ -2167,7 +2288,43 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 });
 
+/* ---------- 有新版時提示 ---------- */
+
+const UPDATE_CHECK_INTERVAL_MS = 10 * 60 * 1000;
+let lastUpdateCheck = Date.now();
+
+const showUpdateBar = () => { $("updateBar").hidden = false; };
+
+// Reopening the app often resumes an old page, so look for new code and new data then.
+async function checkForUpdate() {
+    if (!dataLoaded || Date.now() - lastUpdateCheck < UPDATE_CHECK_INTERVAL_MS) return;
+
+    lastUpdateCheck = Date.now();
+
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistration()
+            .then(registration => registration && registration.update())
+            .catch(() => {});
+    }
+
+    const [data, events] = await Promise.all([
+        loadJsonFile("data.json", null),
+        loadJsonFile("current-events.json", null)
+    ]);
+    const isNew = (fresh, used) => Array.isArray(fresh) && JSON.stringify(fresh) !== used;
+
+    if (isNew(data, loadedData) || isNew(events, JSON.stringify(CURRENT_EVENTS))) showUpdateBar();
+}
+
 if ("serviceWorker" in navigator) {
+    // Without a controller this is the first visit: nothing older is on screen.
+    const hadController = Boolean(navigator.serviceWorker.controller);
+
+    // The new worker takes over at once, but this page still runs the old files.
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (hadController) showUpdateBar();
+    });
+
     window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js").catch(error => {
             console.error("Service Worker registration failed:", error);
