@@ -878,30 +878,42 @@ select {
 }
 
 .filter-chip:focus-visible,
-.hide-ended-toggle:focus-within {
+.ended-toggle:focus-visible {
     outline: 3px solid rgba(91, 47, 168, 0.35);
     outline-offset: 2px;
 }
 
-.hide-ended-toggle {
-    display: inline-flex;
+.ended-toggle {
+    display: flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    min-height: 36px;
-    padding: 0 6px;
+    width: 100%;
+    min-height: 44px;
+    margin: 0 0 12px;
+    padding: 6px 12px;
     color: var(--text-2);
+    font-family: inherit;
     font-size: 14px;
-    font-weight: 500;
-    border-radius: 8px;
+    font-weight: 600;
+    background: var(--raised);
+    border: 1px solid var(--soft-border);
+    border-radius: 10px;
     cursor: pointer;
-    user-select: none;
 }
 
-.hide-ended-toggle input {
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    accent-color: var(--primary);
+.ended-toggle:hover {
+    border-color: var(--primary);
+}
+
+.ended-toggle .icon {
+    width: 16px;
+    height: 16px;
+    transform: rotate(90deg);
+}
+
+.ended-toggle[aria-expanded="true"] .icon {
+    transform: rotate(-90deg);
 }
 
 .ev-group-title {
@@ -924,7 +936,7 @@ select {
     --cat: #64748b;
     position: relative;
     display: grid;
-    grid-template-columns: 74px minmax(0, 1fr) auto;
+    grid-template-columns: 74px minmax(0, 1fr) auto auto;
     align-items: start;
     gap: 12px;
     padding: 12px 16px 12px 16px;
@@ -1750,6 +1762,209 @@ select {
     border-color: var(--gold);
 }
 
+.tools-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.pin-edit-btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 6px 14px;
+    color: var(--primary-dark);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    background: #f1eafb;
+    border: 1px solid #c4aeea;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.pin-edit-btn[aria-pressed="true"] {
+    color: #fff;
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.pin-hint {
+    margin: 6px 0 10px;
+    color: var(--text-2);
+    font-size: 14px;
+}
+
+.pin-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.pin-picker button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    overflow-wrap: anywhere;
+    background: #f7f3fd;
+    border: 1.5px solid var(--ledge);
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.pin-picker .icon {
+    flex: 0 0 auto;
+    color: var(--primary);
+}
+
+.pin-picker button[aria-pressed="true"] {
+    background: #fff3cf;
+    border-color: var(--gold);
+}
+
+.pin-picker button[aria-pressed="true"] .icon {
+    color: var(--gold-deep);
+    fill: var(--gold);
+}
+
+/* 自選的常用工具，放在頁首深色區塊裡。 */
+.pinned-tools {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-column: 1 / -1;
+    gap: 8px;
+}
+
+.pinned-tools a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 6px 8px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 217, 90, 0.6);
+    border-radius: 10px;
+}
+
+.pinned-tools a:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.pinned-tools .icon {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    color: var(--gold-hi);
+}
+
+.pinned-tools span {
+    min-width: 0;
+}
+
+.pin-edit-btn:focus-visible,
+.pin-picker button:focus-visible {
+    outline: 3px solid rgba(91, 47, 168, 0.35);
+    outline-offset: 2px;
+}
+
+.pinned-tools a:focus-visible,
+.jump-now-btn:focus-visible,
+.update-bar button:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}
+
+.pinned-tools[hidden],
+.pin-picker[hidden],
+.tool-groups[hidden],
+.jump-now-btn[hidden],
+.update-bar[hidden] {
+    display: none;
+}
+
+/* 跳到現在：浮在左下角，和右下角的「工具」同高。 */
+.jump-now-btn {
+    position: fixed;
+    bottom: 14px;
+    left: 14px;
+    z-index: 9000;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 10px 16px 10px 12px;
+    color: var(--primary-dark);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    background: #fff;
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(43, 22, 80, 0.25);
+    cursor: pointer;
+}
+
+.jump-now-btn .icon {
+    transform: rotate(90deg);
+}
+
+.jump-now-btn.is-above .icon {
+    transform: rotate(-90deg);
+}
+
+.update-bar {
+    position: fixed;
+    right: 0;
+    bottom: 76px;
+    left: 0;
+    z-index: 9500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: min(420px, calc(100% - 28px));
+    margin: 0 auto;
+    padding: 8px 8px 8px 16px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    background: var(--plum);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(43, 22, 80, 0.35);
+}
+
+.update-bar button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 8px 16px;
+    color: var(--plum);
+    font: inherit;
+    background: var(--gold-hi);
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
 /* 活動旁的「看攻略」「算金額」 */
 .ev-tool-link {
     position: relative;
@@ -1757,7 +1972,6 @@ select {
     align-items: center;
     gap: 2px;
     min-height: 32px;
-    margin-top: 6px;
     padding: 4px 6px 4px 12px;
     color: var(--primary-dark);
     font-size: 13px;
@@ -1778,6 +1992,10 @@ select {
 .ev-tool-link:hover {
     background: #fff;
     border-color: var(--primary);
+}
+
+.now-card .ev-tool-link {
+    margin-top: 6px;
 }
 
 .ev-tool-link .icon {
@@ -1979,6 +2197,22 @@ select {
         gap: 6px;
     }
 
+    .pin-picker {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .pinned-tools {
+        gap: 6px;
+    }
+
+    .pinned-tools a {
+        flex-direction: column;
+        gap: 2px;
+        padding: 6px 4px;
+        font-size: 12px;
+    }
+
     .tool-groups a {
         flex-direction: column;
         gap: 4px;
@@ -2005,30 +2239,75 @@ select {
     }
 
     .ev {
-        grid-template-columns: 58px minmax(0, 1fr);
-        gap: 10px;
-        padding: 12px 12px 12px 16px;
+        grid-template-columns: 58px minmax(0, 1fr) 44px;
+        gap: 4px 10px;
+        padding: 8px 8px 8px 14px;
+        border-radius: 12px;
+    }
+
+    .ev-list {
+        gap: 6px;
+    }
+
+    .ev-time {
+        grid-row: 1 / span 2;
+        padding-top: 4px;
     }
 
     .ev-start {
         font-size: 17px;
     }
 
+    .ev-body {
+        padding-top: 3px;
+    }
+
     .ev-side {
+        grid-row: 2;
         grid-column: 2;
         flex-direction: row;
         flex-wrap: wrap;
         align-items: center;
         justify-content: flex-start;
-        margin-top: -4px;
+        gap: 6px 10px;
+        text-align: left;
+    }
+
+    .ev-dur {
+        padding: 2px 8px;
+        font-size: 13px;
     }
 
     .ev-name {
         font-size: 15px;
     }
 
+    .ev-notes {
+        margin-top: 4px;
+    }
+
+    /* 起訖時間已寫在左側，手機只有進行中的活動留進度條。 */
+    .ev:not(.is-live) .ev-track {
+        display: none;
+    }
+
     .ev-cal-btn {
-        margin-left: auto;
+        grid-row: 1 / span 2;
+        grid-column: 3;
+        align-self: center;
+        width: 44px;
+        height: 44px;
+        border-color: transparent;
+    }
+
+    /* 星期、日期、時區在上方的星期卡片已經有了。 */
+    .detail-panel .panel-title,
+    .detail-top {
+        display: none;
+    }
+
+    .schedule-meta {
+        margin-bottom: 8px;
     }
 
     .cal-dialog {

@@ -20,6 +20,8 @@ python -m http.server 8000
 | --- | --- |
 | `index.html` | 頁面骨架；`#nowCard`（現在進行中）、星期按鈕、`#scheduleView`（當日清單）都由 `app.js` 渲染 |
 | `app.js` | 全部邏輯：載入 JSON、時區換算、解析活動、渲染、PWA 安裝提示 |
+| `tools.js` | 工具清單 `TOOLS`（名稱 key、圖示、路徑、`match` 規則、`related`），**14 站共用**：本站產生首頁與側邊欄，其他 13 站在頁尾載入它顯示「相關工具」，名稱取自本站 `i18n.json`。其他站的玩家可能用舊瀏覽器，寫法要保守 |
+| `og.jpg` | 分享到 LINE 時的預覽圖（1200×630），每站根目錄各有一張（coin_fetch 在 `docs/`） |
 | `style.css` | 樣式；類別顏色 `.cat-*` / `.event-badge.*`（village、coin、hammer、card、mission、default） |
 | `data.json` | 每週活動資料，`/1`~`/7` = 星期一~星期日 |
 | `current-events.json` | 本期限時活動 `{ tool, start, end }`（台灣時間 `YYYY-MM-DD HH:MM`，`tool` = `TOOLS` 的 `id`），進行中的會排到「活動攻略」最前面 |
@@ -46,9 +48,13 @@ python -m http.server 8000
 
 - **新增介面文字**：在 `i18n.json` 的 **9 種語言都要加同一個 key**；樣板用 `{n}`、`{t}`、`{time}` 佔位，透過 `tf(key, vars)` 取代。
 - **新增活動名稱**：若需翻譯，加進 `schedule-dictionaries.json` 各語言。持續時間單位（`H`/`Min`）不要放進字典，否則解析會失效。
-- **改了 `app.js`、`style.css`、`index.html`、`timezone-map.json` 或圖示**：把 `service-worker.js` 的 `CACHE_NAME` 版本號 +1，已安裝的使用者才會更新。其他 JSON 檔是 network-first，不需要改版號。
+- **改了 `app.js`、`tools.js`、`style.css`、`index.html`、`timezone-map.json` 或圖示**：把 `service-worker.js` 的 `CACHE_NAME` 版本號 +1，已安裝的使用者才會更新。其他 JSON 檔是 network-first，不需要改版號。
 - **語言是 14 個網站共用的**：`localStorage` 的 `coin999_lang`，只在使用者選語言時寫入，值為 zh-Hant、en、vi、ja、ko、th、id、es、pt（本站內部的 pt-BR 寫入時轉成 pt）。其他網站左上角都有連回本站的首頁按鈕。
-- **新增或調整工具連結**：只改 `app.js` 的 `TOOLS`，首頁與側邊欄都由它產生；`match` 是時刻表活動（中文原文）對應到該工具的規則。工具一律在同一分頁開啟，選單名稱要和該頁的名稱一致。
+- **新增或調整工具連結**：只改 `tools.js` 的 `TOOLS`，首頁、側邊欄與其他站頁尾的相關工具都由它產生；`match` 是時刻表活動（中文原文）對應到該工具的規則。工具一律在同一分頁開啟，選單名稱要和該頁的名稱一致。
+- **新版提示** `#updateBar`：新的 Service Worker 接手（`controllerchange`），或重新回到頁面時發現 `data.json`／`current-events.json` 變了（最多每 10 分鐘檢查一次）才出現，按下後重新載入。不要自動重新載入。
+- **自選常用**：`localStorage` 的 `coin999_pinned_tools`（工具 id 陣列，最多 3 個），顯示在頁首 `#pinnedTools`。
+- **已結束的活動**預設收合在 `#endedToggle`，不記住展開狀態；`#jumpNowBtn` 在看不到「現在」線或選了別天時出現。
+- 手機（≤520px）活動列刻意排得緊湊，不要加回未開始活動的進度條。
 - 插入 HTML 的所有資料都要經過 `escapeHtml()`。
 - `localStorage` 讀寫要包 try/catch（用 `readPref` / `writePref`）。
 - 不要用 `transition: all`；數字/時間用 `font-variant-numeric: tabular-nums`；手機版（≤520px）不可出現水平捲動。

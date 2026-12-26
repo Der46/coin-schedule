@@ -1,11 +1,12 @@
 "use strict";
 
-const CACHE_NAME = "coin999-schedule-v22";
+const CACHE_NAME = "coin999-schedule-v23";
 
 const APP_ASSETS = [
     "./",
     "./index.html",
     "./style.css",
+    "./tools.js",
     "./app.js",
     "./timezone-map.json",
     "./manifest.json",
@@ -29,10 +30,11 @@ const DATA_ASSETS = [
 self.addEventListener("install", event => {
     event.waitUntil(
         caches.open(CACHE_NAME).then(cache => {
+            // Skip the browser's HTTP cache, or a new version could store old files.
             return cache.addAll([
                 ...APP_ASSETS,
                 ...DATA_ASSETS
-            ]);
+            ].map(url => new Request(url, { cache: "reload" })));
         })
     );
 
@@ -135,7 +137,7 @@ async function networkFirst(request) {
     const cache = await caches.open(CACHE_NAME);
 
     try {
-        const networkResponse = await fetch(request);
+        const networkResponse = await fetch(request, { cache: "no-cache" });
         cache.put(request, networkResponse.clone());
         return networkResponse;
     } catch (error) {
